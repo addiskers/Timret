@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timret · Ethiopia Climate Finance Reference Architecture | COP32 Concept</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+// Wait for Tailwind to load before configuring (prevents "tailwind is not defined" error on slow/mobile browsers)
+(function setTailwindConfig() {
+  if (typeof tailwind !== 'undefined' && tailwind.config !== undefined) {
+    tailwind.config = {darkMode:'class',theme:{extend:{colors:{brand:{50:'#f0fdf4',100:'#dcfce7',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d'},teal:{500:'#14b8a6',600:'#0d9488'},gold:{400:'#fbbf24',500:'#f59e0b',600:'#d97706'}}}}};
+  } else {
+    setTimeout(setTailwindConfig, 30);
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;transition:background 0.3s,color 0.3s}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#16a34a;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+.fade-in{animation:fadeIn .35s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-in{animation:slideIn .3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.pulse-dot{animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}50%{box-shadow:0 0 0 6px rgba(22,163,74,0)}}
+.card-hover{transition:transform .2s ease,box-shadow .2s ease}
+.card-hover:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dark .card-hover:hover{box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.nav-item{transition:all .2s;cursor:pointer}
+.nav-item:hover,.nav-item.active{background:rgba(22,163,74,.12);color:#16a34a}
+.dark .nav-item:hover,.dark .nav-item.active{background:rgba(22,163,74,.18);color:#4ade80}
+.sector-card{cursor:pointer;transition:all .25s ease}
+.sector-card:hover{transform:translateY(-3px)}
+.step-active{background:#16a34a;color:#fff}
+.step-done{background:#4ade80;color:#166534}
+.step-pending{background:#e5e7eb;color:#6b7280}
+.dark .step-pending{background:#374151;color:#9ca3af}
+.kanban-card{cursor:grab;transition:all .2s;user-select:none}
+.kanban-card:hover{transform:scale(1.01)}
+@keyframes typeCursor{0%,100%{opacity:1}50%{opacity:0}}
+.type-cursor{display:inline-block;width:2px;height:1.1em;background:#16a34a;vertical-align:middle;animation:typeCursor 1s infinite}
+.progress-bar{transition:width 1.5s ease-in-out}
+.modal-bg{backdrop-filter:blur(4px)}
+.bond-card{background:linear-gradient(135deg,#064e3b,#065f46);color:white;border-radius:16px;padding:24px;cursor:pointer;transition:transform .2s}
+.bond-card:hover{transform:scale(1.02)}
+.eth-stat{border-left:3px solid #16a34a}
+.glow-green{box-shadow:0 0 20px rgba(22,163,74,.25)}
+.satellite-pulse{animation:satPulse 3s ease-in-out infinite}
+@keyframes satPulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+#login-screen{background:linear-gradient(135deg,#052e16 0%,#064e3b 30%,#065f46 60%,#0d4a2f 100%)}
+.login-role-card{border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);cursor:pointer;transition:all .2s;border-radius:12px;padding:16px 12px;text-align:center}
+.login-role-card:hover,.login-role-card.selected{border-color:#4ade80;background:rgba(74,222,128,.15)}
+.login-role-card.selected{border-color:#22c55e}
+.hex-bg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 5 L55 20 L55 50 L30 65 L5 50 L5 20 Z' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/%3E%3C/svg%3E")}
+.view{display:none}
+.view.active{display:block}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center hex-bg relative overflow-hidden">
+  <!-- Floating orbs -->
+  <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-green-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-teal-500 opacity-5 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="w-full max-w-5xl mx-auto px-6 py-10 flex flex-col lg:flex-row gap-10 items-center">
+    <!-- Left branding -->
+    <div class="lg:w-1/2 text-white fade-in">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-teal-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-leaf text-white text-xl"></i>
+        </div>
+        <div>
+          <div class="text-2xl font-bold tracking-tight">DeCarbonX · <span class="text-green-400">Timret</span></div>
+          <div class="text-green-300 text-sm font-light tracking-widest">ይምረት · Growth</div>
+        </div>
+      </div>
+      <h1 class="text-4xl font-bold leading-tight mb-4">Ethiopia's<br><span class="text-green-400">Climate Finance</span><br>Operating System</h1>
+      <p class="text-green-100 text-base mb-8 leading-relaxed opacity-80">Aligned with the National Carbon Market Strategy (2025–2035) and NDC 3.0 — a reference platform architecture to mobilise high-integrity Article 6 finance for Ethiopia's green transition.</p>
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <div class="eth-stat pl-4 py-2">
+          <div class="text-2xl font-bold text-green-400">70.3%</div>
+          <div class="text-xs text-green-200 opacity-70">NDC 3.0 Target by 2035</div>
+        </div>
+        <div class="eth-stat pl-4 py-2">
+          <div class="text-2xl font-bold text-green-400">$22.1B</div>
+          <div class="text-xs text-green-200 opacity-70">Domestic Commitment</div>
+        </div>
+        <div class="eth-stat pl-4 py-2">
+          <div class="text-2xl font-bold text-green-400">Net Zero</div>
+          <div class="text-xs text-green-200 opacity-70">by 2050 · LT-LEDS</div>
+        </div>
+        <div class="eth-stat pl-4 py-2">
+          <div class="text-2xl font-bold text-green-400">COP32</div>
+          <div class="text-xs text-green-200 opacity-70">Addis Ababa · 2027</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-green-300 opacity-60">
+        <i class="fas fa-shield-halved"></i>
+        <span>Article 6 Aligned · CRGE Strategy · Paris Agreement</span>
+      </div>
+    </div>
+
+    <!-- Right login panel -->
+    <div class="lg:w-1/2 w-full fade-in" style="animation-delay:.15s">
+      <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8">
+        <!-- Tabs -->
+        <div class="flex mb-6 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+          <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-white dark:bg-gray-700 shadow text-gray-900 dark:text-white">Sign In</button>
+          <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-500 dark:text-gray-400">Register</button>
+        </div>
+
+        <!-- Login form -->
+        <div id="login-form">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Select your role to continue</p>
+          <div class="grid grid-cols-3 gap-2 mb-5" id="role-grid">
+            <div class="login-role-card selected" onclick="selectRole(this,'mopd')" data-role="mopd">
+              <i class="fas fa-landmark text-green-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">MoPD</div>
+              <div class="text-xs text-gray-400 mt-0.5">Planning & Dev.</div>
+            </div>
+            <div class="login-role-card" onclick="selectRole(this,'epa')" data-role="epa">
+              <i class="fas fa-shield-halved text-emerald-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">EPA</div>
+              <div class="text-xs text-gray-400 mt-0.5">Env. Protection</div>
+            </div>
+            <div class="login-role-card" onclick="selectRole(this,'mof')" data-role="mof">
+              <i class="fas fa-coins text-yellow-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">MoF / CRGE</div>
+              <div class="text-xs text-gray-400 mt-0.5">Finance · GCF NDA</div>
+            </div>
+            <div class="login-role-card" onclick="selectRole(this,'efd')" data-role="efd">
+              <i class="fas fa-tree text-teal-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">EFD</div>
+              <div class="text-xs text-gray-400 mt-0.5">Forestry Dev.</div>
+            </div>
+            <div class="login-role-card" onclick="selectRole(this,'dev')" data-role="dev">
+              <i class="fas fa-seedling text-lime-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">Developer</div>
+              <div class="text-xs text-gray-400 mt-0.5">Project Lead</div>
+            </div>
+            <div class="login-role-card" onclick="selectRole(this,'partner')" data-role="partner">
+              <i class="fas fa-globe text-orange-500 text-xl mb-2 block"></i>
+              <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">Partner</div>
+              <div class="text-xs text-gray-400 mt-0.5">GGGI · UNDP · GCF</div>
+            </div>
+          </div>
+          <div class="space-y-3 mb-5">
+            <input id="login-email" type="email" placeholder="Email address" value="demo@mopd.gov.et" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+            <input id="login-pass" type="password" placeholder="Password" value="••••••••" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+          </div>
+          <button onclick="doLogin()" class="w-full py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-xl font-semibold text-sm hover:from-green-700 hover:to-teal-700 transition-all shadow-lg shadow-green-500/20">
+            <i class="fas fa-arrow-right mr-2"></i>Enter Platform
+          </button>
+          <p class="text-center text-xs text-gray-400 mt-4">Reference platform · Demo credentials · Any password works</p>
+        </div>
+
+        <!-- Register form -->
+        <div id="register-form" class="hidden">
+          <div class="space-y-3 mb-5">
+            <div class="grid grid-cols-2 gap-3">
+              <input placeholder="First Name" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+              <input placeholder="Last Name" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+            </div>
+            <input type="email" placeholder="Organization email" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+            <input placeholder="Organization name" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+            <select class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+              <option>Select Role</option>
+              <option>MoPD · Ministry of Planning & Development</option>
+              <option>EPA · Environmental Protection Authority</option>
+              <option>MoF / CRGE · GCF National Designated Authority</option>
+              <option>EFD · Ethiopian Forestry Development</option>
+              <option>Project Developer</option>
+              <option>Development Partner (GGGI / UNDP / GCF)</option>
+            </select>
+            <input type="password" placeholder="Create password" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+          </div>
+          <button onclick="doLogin()" class="w-full py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-xl font-semibold text-sm hover:from-green-700 hover:to-teal-700 transition-all shadow-lg">
+            <i class="fas fa-user-plus mr-2"></i>Create Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="main-app" class="hidden flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="w-64 flex-shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col overflow-y-auto transition-all duration-300">
+    <!-- Logo -->
+    <div class="p-5 border-b border-gray-100 dark:border-gray-800">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg flex items-center justify-center flex-shrink-0">
+          <i class="fas fa-leaf text-white text-sm"></i>
+        </div>
+        <div>
+          <div class="font-bold text-sm text-gray-900 dark:text-white">DeCarbonX</div>
+          <div class="text-xs text-green-600 dark:text-green-400 font-medium">Timret · ይምረት</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 p-3 space-y-0.5">
+      <div class="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider px-3 py-2 mt-1">Overview</div>
+      <div class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('dashboard')">
+        <i class="fas fa-chart-pie w-4 text-center"></i><span>Dashboard</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('sectors')">
+        <i class="fas fa-layer-group w-4 text-center"></i><span>Sectors Hub</span>
+        <span class="ml-auto bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full">8</span>
+      </div>
+
+      <div class="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider px-3 py-2 mt-3">Projects</div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('builder')">
+        <i class="fas fa-hammer w-4 text-center"></i><span>Project Builder</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('pipeline')">
+        <i class="fas fa-diagram-project w-4 text-center"></i><span>Pipeline</span>
+        <span class="ml-auto bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full">32</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('mrv')">
+        <i class="fas fa-satellite w-4 text-center"></i><span>MRV Platform</span>
+        <span class="ml-auto w-2 h-2 bg-green-500 rounded-full pulse-dot"></span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('ai')">
+        <i class="fas fa-robot w-4 text-center"></i><span>AI Analysis</span>
+        <span class="ml-auto bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 text-xs px-2 py-0.5 rounded-full">AI</span>
+      </div>
+
+      <div class="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider px-3 py-2 mt-3">Finance</div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('finance')">
+        <i class="fas fa-landmark w-4 text-center"></i><span>Finance Hub</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('bonds')">
+        <i class="fas fa-certificate w-4 text-center"></i><span>Bonds & Credits</span>
+      </div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('intel')">
+        <i class="fas fa-globe w-4 text-center"></i><span>Global Intelligence</span>
+      </div>
+
+      <div class="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-wider px-3 py-2 mt-3">Account</div>
+      <div class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300" onclick="showView('settings')">
+        <i class="fas fa-sliders w-4 text-center"></i><span>Settings</span>
+      </div>
+    </nav>
+
+    <!-- Bottom user info -->
+    <div class="p-4 border-t border-gray-100 dark:border-gray-800">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="user-avatar" class="w-9 h-9 bg-gradient-to-br from-green-500 to-teal-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">D</div>
+        <div class="flex-1 min-w-0">
+          <div id="user-name" class="text-sm font-semibold text-gray-800 dark:text-white truncate">Demo User</div>
+          <div id="user-role-label" class="text-xs text-gray-400 truncate">MoPD · Planning & Development</div>
+        </div>
+        <button onclick="doLogout()" class="text-gray-400 hover:text-red-500 transition-colors" title="Logout">
+          <i class="fas fa-right-from-bracket text-sm"></i>
+        </button>
+      </div>
+      <!-- Theme toggle -->
+      <div class="flex items-center justify-between bg-gray-100 dark:bg-gray-800 rounded-xl px-3 py-2">
+        <span class="text-xs text-gray-500 dark:text-gray-400">Theme</span>
+        <button onclick="toggleTheme()" id="theme-btn" class="flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+          <i id="theme-icon" class="fas fa-sun text-yellow-500"></i>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- Top bar -->
+    <header class="h-14 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex items-center px-6 gap-4 flex-shrink-0">
+      <div class="flex-1">
+        <h2 id="view-title" class="text-base font-semibold text-gray-800 dark:text-white">Dashboard</h2>
+        <p id="view-subtitle" class="text-xs text-gray-400">Reference architecture · Aligned with Ethiopia NCMS 2025–2035 & NDC 3.0</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- COP32 countdown -->
+        <div class="hidden sm:flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></span>
+          <span class="text-xs font-medium text-green-700 dark:text-green-400">COP32: <span id="cop-countdown">548</span> days</span>
+        </div>
+        <!-- Language -->
+        <button onclick="toggleLang()" id="lang-btn" class="px-3 py-1.5 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">EN | አማ</button>
+        <!-- Notifications -->
+        <button class="relative w-9 h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" onclick="showNotifications()">
+          <i class="fas fa-bell text-gray-500 dark:text-gray-400 text-sm"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <!-- New Project -->
+        <button onclick="showView('builder')" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl transition-colors shadow-sm">
+          <i class="fas fa-plus"></i><span>New Project</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Reference banner -->
+    <div class="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 px-6 py-1.5 flex items-center justify-center gap-2 flex-shrink-0">
+      <i class="fas fa-circle-info text-amber-600 dark:text-amber-400 text-xs"></i>
+      <span class="text-xs text-amber-800 dark:text-amber-300 font-medium">Reference architecture · Illustrative data sourced from public registries · Not a live operational system</span>
+    </div>
+
+    <!-- Views Container -->
+    <main id="views-container" class="flex-1 overflow-y-auto p-6">
+
+<!-- ===== DASHBOARD VIEW ===== -->
+<div id="view-dashboard" class="view active fade-in">
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 card-hover">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/40 rounded-xl flex items-center justify-center">
+          <i class="fas fa-diagram-project text-green-600 dark:text-green-400"></i>
+        </div>
+        <span class="text-xs text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400 px-2 py-0.5 rounded-full">+4 this month</span>
+      </div>
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-0.5">32</div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">Active Projects</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 card-hover">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-10 h-10 bg-teal-100 dark:bg-teal-900/40 rounded-xl flex items-center justify-center">
+          <i class="fas fa-cloud text-teal-600 dark:text-teal-400"></i>
+        </div>
+        <span class="text-xs text-teal-600 bg-teal-50 dark:bg-teal-900/30 dark:text-teal-400 px-2 py-0.5 rounded-full">+12% YTD</span>
+      </div>
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-0.5">2.4M</div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">tCO₂e Generated</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 card-hover">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/40 rounded-xl flex items-center justify-center">
+          <i class="fas fa-coins text-yellow-600 dark:text-yellow-400"></i>
+        </div>
+        <span class="text-xs text-yellow-600 bg-yellow-50 dark:bg-yellow-900/30 dark:text-yellow-400 px-2 py-0.5 rounded-full">+$8.2M Q1</span>
+      </div>
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-0.5">$47M</div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">Finance Mobilized</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800 card-hover">
+      <div class="flex items-start justify-between mb-3">
+        <div class="w-10 h-10 bg-orange-100 dark:bg-orange-900/40 rounded-xl flex items-center justify-center">
+          <i class="fas fa-people-group text-orange-600 dark:text-orange-400"></i>
+        </div>
+        <span class="text-xs text-orange-600 bg-orange-50 dark:bg-orange-900/30 dark:text-orange-400 px-2 py-0.5 rounded-full">↑ 2,100 new</span>
+      </div>
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-0.5">8,500</div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">Farmers Benefiting</div>
+    </div>
+  </div>
+
+  <!-- Main content grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+    <!-- Chart: Monthly CO2 -->
+    <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Carbon Credits Generated (tCO₂e)</h3>
+          <p class="text-xs text-gray-400">Monthly MRV verified reductions · 2025–2026</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-xs px-3 py-1 bg-green-600 text-white rounded-lg">Monthly</button>
+          <button class="text-xs px-3 py-1 bg-gray-100 dark:bg-gray-800 text-gray-500 rounded-lg">Quarterly</button>
+        </div>
+      </div>
+      <div class="h-52"><canvas id="chart-credits"></canvas></div>
+    </div>
+
+    <!-- Ethiopia sectors donut -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-1">Projects by Sector</h3>
+      <p class="text-xs text-gray-400 mb-4">Ethiopia national pipeline</p>
+      <div class="h-40"><canvas id="chart-sectors"></canvas></div>
+      <div class="mt-3 space-y-1.5" id="sector-legend"></div>
+    </div>
+  </div>
+
+  <!-- Second row -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+    <!-- Ethiopia map card -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Ethiopia Project Map</h3>
+        <span class="text-xs text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400 px-2 py-0.5 rounded-full">Live</span>
+      </div>
+      <!-- SVG Ethiopia outline -->
+      <div class="relative bg-gradient-to-br from-emerald-900 to-teal-900 rounded-xl overflow-hidden" style="height:180px">
+        <svg viewBox="0 0 200 180" class="w-full h-full opacity-60">
+          <!-- Simplified Ethiopia shape -->
+          <path d="M60,20 L80,15 L110,25 L145,20 L165,40 L175,65 L170,95 L155,120 L140,145 L120,160 L95,165 L75,155 L55,140 L40,120 L30,95 L25,70 L35,45 Z" fill="#065f46" stroke="#4ade80" stroke-width="1.5"/>
+          <!-- Region project dots (all active/neutral) -->
+          <circle cx="90" cy="85" r="5" fill="#22c55e" class="satellite-pulse" opacity="0.9"/>
+          <circle cx="120" cy="70" r="4" fill="#22c55e" class="satellite-pulse" opacity="0.8" style="animation-delay:.5s"/>
+          <circle cx="75" cy="110" r="4" fill="#22c55e" class="satellite-pulse" opacity="0.8" style="animation-delay:1s"/>
+          <circle cx="130" cy="100" r="3.5" fill="#22c55e" class="satellite-pulse" opacity="0.9" style="animation-delay:1.5s"/>
+          <circle cx="100" cy="55" r="3" fill="#22c55e" opacity="0.8" style="animation-delay:.8s"/>
+          <circle cx="60" cy="130" r="3" fill="#22c55e" opacity="0.8" style="animation-delay:1.2s"/>
+          <!-- Labels (reference locations) -->
+          <text x="85" y="82" fill="white" font-size="6" opacity="0.8">Oromia</text>
+          <text x="115" y="67" fill="white" font-size="5.5" opacity="0.7">Amhara</text>
+          <text x="68" y="115" fill="white" font-size="5.5" opacity="0.7">Sidama</text>
+          <text x="125" y="100" fill="white" font-size="5.5" opacity="0.7">Somali</text>
+          <text x="55" y="135" fill="white" font-size="5.5" opacity="0.7">SWEP</text>
+        </svg>
+        <div class="absolute bottom-2 left-2 right-2 flex gap-2">
+          <div class="flex items-center gap-1 text-xs text-green-300"><span class="w-2 h-2 bg-green-400 rounded-full"></span>Reference Projects (6)</div>
+        </div>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg px-3 py-2"><div class="font-semibold text-gray-700 dark:text-gray-300">5 Regions</div><div class="text-gray-400">Illustrative</div></div>
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg px-3 py-2"><div class="font-semibold text-gray-700 dark:text-gray-300">AFOLU</div><div class="text-gray-400">Primary Sector</div></div>
+      </div>
+    </div>
+
+    <!-- Finance mobilized chart -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-1">Finance Mobilized ($M)</h3>
+      <p class="text-xs text-gray-400 mb-4">Cumulative by instrument</p>
+      <div class="h-44"><canvas id="chart-finance"></canvas></div>
+    </div>
+
+    <!-- Recent projects -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Recent Projects</h3>
+        <button onclick="showView('pipeline')" class="text-xs text-green-600 dark:text-green-400 hover:underline">View all →</button>
+      </div>
+      <div class="space-y-3" id="recent-projects-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom row: Activity + NDC Progress -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- NDC Progress -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-4">Ethiopia NDC Progress</h3>
+      <div class="space-y-3">
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-gray-600 dark:text-gray-400">Agriculture Emissions Reduction</span><span class="font-semibold text-gray-800 dark:text-white">34%</span></div>
+          <div class="h-2 bg-gray-100 dark:bg-gray-800 rounded-full"><div class="h-2 bg-green-500 rounded-full progress-bar" style="width:34%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-gray-600 dark:text-gray-400">Forestry / REDD+ Coverage</span><span class="font-semibold text-gray-800 dark:text-white">51%</span></div>
+          <div class="h-2 bg-gray-100 dark:bg-gray-800 rounded-full"><div class="h-2 bg-teal-500 rounded-full progress-bar" style="width:51%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-gray-600 dark:text-gray-400">Clean Energy Transition</span><span class="font-semibold text-gray-800 dark:text-white">28%</span></div>
+          <div class="h-2 bg-gray-100 dark:bg-gray-800 rounded-full"><div class="h-2 bg-blue-500 rounded-full progress-bar" style="width:28%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-gray-600 dark:text-gray-400">Livestock Methane Reduction</span><span class="font-semibold text-gray-800 dark:text-white">17%</span></div>
+          <div class="h-2 bg-gray-100 dark:bg-gray-800 rounded-full"><div class="h-2 bg-orange-500 rounded-full progress-bar" style="width:17%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-gray-600 dark:text-gray-400">Finance Target ($8B by 2030)</span><span class="font-semibold text-gray-800 dark:text-white">$0.6B</span></div>
+          <div class="h-2 bg-gray-100 dark:bg-gray-800 rounded-full"><div class="h-2 bg-yellow-500 rounded-full progress-bar" style="width:7%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity feed -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-4">Platform Activity</h3>
+      <div class="space-y-3" id="activity-feed">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTORS HUB ===== -->
+<div id="view-sectors" class="view fade-in">
+  <div class="mb-6">
+    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Climate Action Sectors</h3>
+    <p class="text-sm text-gray-500 dark:text-gray-400">All eligible project sectors for Ethiopia's national carbon & climate finance pipeline</p>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="sectors-grid"></div>
+
+  <!-- Sector detail (shown on click) -->
+  <div id="sector-detail" class="hidden bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div id="sd-icon" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"></div>
+        <div><h3 id="sd-name" class="font-bold text-gray-900 dark:text-white text-lg"></h3><p id="sd-sub" class="text-xs text-gray-400"></p></div>
+      </div>
+      <button onclick="document.getElementById('sector-detail').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fas fa-times text-xl"></i></button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5" id="sd-stats"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-2">Applicable Verra Methodologies</h4><div id="sd-methodologies" class="space-y-2"></div></div>
+      <div><h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-2">Finance Pathways</h4><div id="sd-pathways" class="space-y-2"></div></div>
+    </div>
+    <div class="mt-4 flex gap-3">
+      <button onclick="showView('builder')" class="px-5 py-2 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors"><i class="fas fa-plus mr-2"></i>Create Project in this Sector</button>
+      <button onclick="showView('pipeline')" class="px-5 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">View Pipeline →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROJECT BUILDER ===== -->
+<div id="view-builder" class="view fade-in">
+  <div class="max-w-3xl mx-auto">
+    <!-- Step indicator -->
+    <div class="flex items-center gap-2 mb-8">
+      <div class="flex items-center gap-2" id="step-indicators">
+        <div class="step-indicator flex items-center gap-2" data-step="1">
+          <div class="w-8 h-8 rounded-full step-active flex items-center justify-center text-sm font-bold" id="step-circle-1">1</div>
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-300 hidden sm:block">Details</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 max-w-12"></div>
+        <div class="flex items-center gap-2" data-step="2">
+          <div class="w-8 h-8 rounded-full step-pending flex items-center justify-center text-sm font-bold" id="step-circle-2">2</div>
+          <span class="text-sm font-medium text-gray-400 hidden sm:block">Parameters</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 max-w-12"></div>
+        <div class="flex items-center gap-2" data-step="3">
+          <div class="w-8 h-8 rounded-full step-pending flex items-center justify-center text-sm font-bold" id="step-circle-3">3</div>
+          <span class="text-sm font-medium text-gray-400 hidden sm:block">AI Analysis</span>
+        </div>
+        <div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 max-w-12"></div>
+        <div class="flex items-center gap-2" data-step="4">
+          <div class="w-8 h-8 rounded-full step-pending flex items-center justify-center text-sm font-bold" id="step-circle-4">4</div>
+          <span class="text-sm font-medium text-gray-400 hidden sm:block">Finance</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Details -->
+    <div id="builder-step-1" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+      <h3 class="font-bold text-gray-900 dark:text-white text-lg mb-1">Project Details</h3>
+      <p class="text-sm text-gray-400 mb-5">Describe your climate project — in English or Amharic</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Project Name</label>
+          <input id="proj-name" type="text" placeholder="e.g. Oromia Soil Carbon Enhancement Program" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Sector</label>
+            <select id="proj-sector" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+              <option value="">Select Sector</option>
+              <option>Agriculture</option><option>Livestock</option><option>Forestry</option>
+              <option>Energy</option><option>Mining</option><option>Health</option>
+              <option>Climate Adaptation</option><option>Water & Land</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Region</label>
+            <select id="proj-region" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+              <option>Oromia</option><option>Amhara</option><option>Tigray</option>
+              <option>SNNPR</option><option>Afar</option><option>Somali</option>
+              <option>Bale Mountains</option><option>Gambella</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Project Description (English or Amharic / አማርኛ)</label>
+          <textarea id="proj-desc" rows="4" placeholder="Describe the project activities, target communities, and expected climate impact..." class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Beneficiary Farmers</label>
+            <input id="proj-farmers" type="number" placeholder="e.g. 5000" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Project Duration</label>
+            <select class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+              <option>5 years</option><option>7 years</option><option>10 years</option><option>20 years</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end mt-6">
+        <button onclick="builderNext(1)" class="px-6 py-3 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors">Next: Parameters <i class="fas fa-arrow-right ml-2"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 2: Technical Parameters -->
+    <div id="builder-step-2" class="hidden bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+      <h3 class="font-bold text-gray-900 dark:text-white text-lg mb-1">Technical Parameters</h3>
+      <p class="text-sm text-gray-400 mb-5">Project area, baseline conditions, and monitoring setup</p>
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Total Area (hectares)</label>
+            <input type="number" placeholder="e.g. 12500" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Baseline Emissions (tCO₂e/yr)</label>
+            <input type="number" placeholder="e.g. 45000" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Verra Methodology (AI will auto-suggest)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="border-2 border-green-500 bg-green-50 dark:bg-green-900/20 rounded-xl p-3 cursor-pointer">
+              <div class="text-xs font-bold text-green-700 dark:text-green-400">VM0042</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Soil Carbon (Recommended)</div>
+            </div>
+            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-3 cursor-pointer hover:border-green-400">
+              <div class="text-xs font-bold text-gray-700 dark:text-gray-300">VM0007</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">REDD+ Forest</div>
+            </div>
+            <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-3 cursor-pointer hover:border-green-400">
+              <div class="text-xs font-bold text-gray-700 dark:text-gray-300">AMS-III.AH</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Livestock Methane</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Monitoring Infrastructure</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="flex items-center gap-2 p-3 border border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-green-400 transition-colors">
+              <input type="checkbox" checked class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">IoT Soil Sensors</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-green-400 transition-colors">
+              <input type="checkbox" checked class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">Sentinel-2 Satellite</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-green-400 transition-colors">
+              <input type="checkbox" class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">MODIS Imagery</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 border border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-green-400 transition-colors">
+              <input type="checkbox" checked class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">Blockchain MRV</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">GPS Coordinates (Project Boundary)</label>
+          <input type="text" placeholder="e.g. 8.9806° N, 38.7578° E (Addis Ababa reference)" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:text-white">
+        </div>
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+          <div class="flex items-start gap-3">
+            <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+            <div class="text-xs text-blue-700 dark:text-blue-300">
+              <strong>EthioSIS Integration:</strong> The AI will automatically pull Ethiopia's national soil carbon database to establish your baseline — no field surveys required for initial PDD draft.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-between mt-6">
+        <button onclick="builderBack(2)" class="px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-200 transition-colors"><i class="fas fa-arrow-left mr-2"></i>Back</button>
+        <button onclick="builderNext(2)" class="px-6 py-3 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors">Run AI Analysis <i class="fas fa-robot ml-2"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 3: AI Analysis -->
+    <div id="builder-step-3" class="hidden bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+      <h3 class="font-bold text-gray-900 dark:text-white text-lg mb-1">AI Analysis Engine</h3>
+      <p class="text-sm text-gray-400 mb-5">DeCarbonX AI is analyzing your project parameters</p>
+      <div id="ai-running" class="hidden">
+        <div class="flex items-center gap-3 mb-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+          <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center animate-spin"><i class="fas fa-cog text-white text-sm"></i></div>
+          <div><div class="text-sm font-semibold text-green-700 dark:text-green-400">AI Processing</div><div class="text-xs text-green-600 dark:text-green-500" id="ai-status-text">Scanning Verra methodology library...</div></div>
+        </div>
+      </div>
+      <div id="ai-results" class="hidden space-y-4">
+        <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+          <div class="flex items-center gap-2 mb-2"><i class="fas fa-check-circle text-green-600 dark:text-green-400"></i><span class="font-semibold text-green-700 dark:text-green-400 text-sm">Methodology Match: VM0042 (Confidence: 94%)</span></div>
+          <p class="text-xs text-gray-600 dark:text-gray-400">Improved Soil Organic Matter through Conservation Agriculture — optimal for smallholder systems in Oromia with cropland areas >500 ha. IPCC Tier 2 parameters applicable.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">47,250</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">tCO₂e/yr projected</div>
+          </div>
+          <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">$18.2</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Avg carbon price</div>
+          </div>
+          <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl text-center">
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">$8.6M</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">10-yr forward value</div>
+          </div>
+        </div>
+        <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-2">AI Generated Output</h4>
+          <div id="ai-typed-output" class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed font-mono"></div>
+        </div>
+        <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl">
+          <h4 class="font-semibold text-sm text-yellow-700 dark:text-yellow-400 mb-2"><i class="fas fa-star mr-1"></i>Top Investor Matches</h4>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs"><span class="text-gray-700 dark:text-gray-300">Green Climate Fund (GCF)</span><span class="font-bold text-green-600 dark:text-green-400">Match: 97%</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="text-gray-700 dark:text-gray-300">AfDB Adaptation Fund</span><span class="font-bold text-green-600 dark:text-green-400">Match: 91%</span></div>
+            <div class="flex items-center justify-between text-xs"><span class="text-gray-700 dark:text-gray-300">Bezos Earth Fund</span><span class="font-bold text-yellow-600 dark:text-yellow-400">Match: 84%</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="ai-start-btn" class="flex justify-center py-8">
+        <button onclick="runBuilderAI()" class="px-8 py-4 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-2xl text-sm font-semibold hover:from-green-700 hover:to-teal-700 transition-all shadow-lg shadow-green-500/20 glow-green">
+          <i class="fas fa-robot mr-2"></i>Run AI Analysis
+        </button>
+      </div>
+      <div id="ai-nav-btns" class="hidden flex justify-between mt-4">
+        <button onclick="builderBack(3)" class="px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold"><i class="fas fa-arrow-left mr-2"></i>Back</button>
+        <button onclick="builderNext(3)" class="px-6 py-3 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700">Select Finance Pathway <i class="fas fa-arrow-right ml-2"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 4: Finance Pathway -->
+    <div id="builder-step-4" class="hidden bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+      <h3 class="font-bold text-gray-900 dark:text-white text-lg mb-1">Finance Pathway</h3>
+      <p class="text-sm text-gray-400 mb-5">Select how this project will be financed</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div class="border-2 border-green-500 bg-green-50 dark:bg-green-900/20 rounded-xl p-4 cursor-pointer">
+          <div class="flex items-center gap-3 mb-2"><i class="fas fa-certificate text-green-600 text-xl"></i><div><div class="font-bold text-sm text-gray-800 dark:text-white">Voluntary Carbon Credits</div><div class="text-xs text-gray-500">Verra VCU · Fastest revenue</div></div></div>
+          <div class="text-xs text-green-700 dark:text-green-400 font-semibold">Month 4–5 revenue · $16–22/tCO₂e</div>
+        </div>
+        <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 cursor-pointer hover:border-green-400">
+          <div class="flex items-center gap-3 mb-2"><i class="fas fa-leaf text-teal-600 text-xl"></i><div><div class="font-bold text-sm text-gray-800 dark:text-white">Green Bond Issuance</div><div class="text-xs text-gray-500">ICMA aligned · Lower cost capital</div></div></div>
+          <div class="text-xs text-gray-600 dark:text-gray-400">$5M–$50M · 5–10yr tenor</div>
+        </div>
+        <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 cursor-pointer hover:border-green-400">
+          <div class="flex items-center gap-3 mb-2"><i class="fas fa-handshake text-blue-600 text-xl"></i><div><div class="font-bold text-sm text-gray-800 dark:text-white">GCF Grant / Concessional</div><div class="text-xs text-gray-500">Green Climate Fund</div></div></div>
+          <div class="text-xs text-gray-600 dark:text-gray-400">$10M–$250M · Grant + loan blend</div>
+        </div>
+        <div class="border border-gray-200 dark:border-gray-700 rounded-xl p-4 cursor-pointer hover:border-green-400">
+          <div class="flex items-center gap-3 mb-2"><i class="fas fa-building-columns text-orange-600 text-xl"></i><div><div class="font-bold text-sm text-gray-800 dark:text-white">AfDB Adaptation Finance</div><div class="text-xs text-gray-500">African Development Bank</div></div></div>
+          <div class="text-xs text-gray-600 dark:text-gray-400">$2M–$80M · Africa-focused</div>
+        </div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-6">
+        <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-3">Auto-Generated Documents (AI Draft)</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-file-pdf text-red-500"></i>Verra PDD Draft</div>
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-file-word text-blue-500"></i>GCF Concept Note</div>
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-file-lines text-green-500"></i>SDG Co-benefits</div>
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-file-chart-column text-purple-500"></i>Investor Deck</div>
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-file-shield text-teal-500"></i>AfDB Proposal</div>
+          <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 p-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"><i class="fas fa-language text-orange-500"></i>Amharic Version</div>
+        </div>
+      </div>
+      <div class="flex justify-between">
+        <button onclick="builderBack(4)" class="px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold"><i class="fas fa-arrow-left mr-2"></i>Back</button>
+        <button onclick="submitProject()" class="px-6 py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-xl text-sm font-semibold hover:from-green-700 hover:to-teal-700 transition-all shadow-lg"><i class="fas fa-paper-plane mr-2"></i>Submit Project to Pipeline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PIPELINE VIEW ===== -->
+<div id="view-pipeline" class="view fade-in">
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">Project Pipeline</h3>
+      <p class="text-sm text-gray-400">32 projects · 7 stages · Ethiopia National Registry</p>
+    </div>
+    <div class="flex gap-2">
+      <select class="px-3 py-2 text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-300 focus:outline-none">
+        <option>All Sectors</option><option>Agriculture</option><option>Forestry</option><option>Livestock</option><option>Energy</option>
+      </select>
+      <button onclick="showView('builder')" class="px-4 py-2 bg-green-600 text-white text-xs font-semibold rounded-xl hover:bg-green-700"><i class="fas fa-plus mr-1"></i>New</button>
+    </div>
+  </div>
+  <div class="overflow-x-auto pb-4">
+    <div class="flex gap-4 min-w-max" id="kanban-board"></div>
+  </div>
+</div>
+
+<!-- ===== MRV PLATFORM ===== -->
+<div id="view-mrv" class="view fade-in">
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">MRV Platform</h3>
+      <p class="text-sm text-gray-400">Real-time Monitoring · Reporting · Verification · Hedera Blockchain</p>
+    </div>
+    <div class="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-3 py-1.5 rounded-full">
+      <span class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></span>
+      <span class="text-xs font-medium text-green-700 dark:text-green-400">Live · Last sync 2min ago</span>
+    </div>
+  </div>
+
+  <!-- MRV Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-100 dark:border-gray-800">
+      <div class="text-xs text-gray-400 mb-1">Verified tCO₂e (YTD)</div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-white">847,320</div>
+      <div class="text-xs text-green-600 dark:text-green-400 mt-1">↑ 12.4% vs last year</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-100 dark:border-gray-800">
+      <div class="text-xs text-gray-400 mb-1">Active IoT Sensors</div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-white">1,284</div>
+      <div class="text-xs text-teal-600 dark:text-teal-400 mt-1">98.2% uptime</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-100 dark:border-gray-800">
+      <div class="text-xs text-gray-400 mb-1">Blockchain Records</div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-white">24,891</div>
+      <div class="text-xs text-blue-600 dark:text-blue-400 mt-1">Hedera · Immutable</div>
+    </div>
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-100 dark:border-gray-800">
+      <div class="text-xs text-gray-400 mb-1">Satellite Coverage</div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-white">94%</div>
+      <div class="text-xs text-purple-600 dark:text-purple-400 mt-1">Sentinel-2 + MODIS</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+    <!-- Emission Reduction Chart -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Real-Time Emission Reductions</h3>
+        <span class="text-xs text-green-600 bg-green-50 dark:bg-green-900/30 dark:text-green-400 px-2 py-0.5 rounded-full">Live feed</span>
+      </div>
+      <div class="h-52"><canvas id="chart-mrv-line"></canvas></div>
+    </div>
+
+    <!-- Satellite status -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-4">Satellite & Sensor Network</h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <div class="flex items-center gap-3"><i class="fas fa-satellite text-blue-500"></i><div><div class="text-xs font-semibold text-gray-700 dark:text-gray-300">Sentinel-2 (ESA)</div><div class="text-xs text-gray-400">10m resolution · 5-day revisit</div></div></div>
+          <span class="text-xs font-bold text-green-600 dark:text-green-400">ACTIVE</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <div class="flex items-center gap-3"><i class="fas fa-satellite-dish text-purple-500"></i><div><div class="text-xs font-semibold text-gray-700 dark:text-gray-300">MODIS (NASA)</div><div class="text-xs text-gray-400">500m resolution · Daily</div></div></div>
+          <span class="text-xs font-bold text-green-600 dark:text-green-400">ACTIVE</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <div class="flex items-center gap-3"><i class="fas fa-microchip text-green-500"></i><div><div class="text-xs font-semibold text-gray-700 dark:text-gray-300">IoT Soil Sensors</div><div class="text-xs text-gray-400">1,284 deployed · 4 regions</div></div></div>
+          <span class="text-xs font-bold text-green-600 dark:text-green-400">1,259 ONLINE</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <div class="flex items-center gap-3"><i class="fas fa-cube text-teal-500"></i><div><div class="text-xs font-semibold text-gray-700 dark:text-gray-300">Hedera Guardian</div><div class="text-xs text-gray-400">Blockchain anchoring</div></div></div>
+          <span class="text-xs font-bold text-green-600 dark:text-green-400">24,891 RECORDS</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+          <div class="flex items-center gap-3"><i class="fas fa-database text-orange-500"></i><div><div class="text-xs font-semibold text-gray-700 dark:text-gray-300">EthioSIS Database</div><div class="text-xs text-gray-400">National soil carbon data</div></div></div>
+          <span class="text-xs font-bold text-green-600 dark:text-green-400">CONNECTED</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MRV Projects Table -->
+  <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div class="p-5 border-b border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Project MRV Status</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead><tr class="text-left text-gray-400 border-b border-gray-100 dark:border-gray-800">
+          <th class="px-5 py-3 font-medium">Project</th>
+          <th class="px-5 py-3 font-medium">Sector</th>
+          <th class="px-5 py-3 font-medium">tCO₂e Verified</th>
+          <th class="px-5 py-3 font-medium">Last Verification</th>
+          <th class="px-5 py-3 font-medium">Blockchain</th>
+          <th class="px-5 py-3 font-medium">Status</th>
+        </tr></thead>
+        <tbody id="mrv-table-body" class="divide-y divide-gray-50 dark:divide-gray-800"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AI ANALYSIS VIEW ===== -->
+<div id="view-ai" class="view fade-in">
+  <div class="max-w-4xl mx-auto">
+    <div class="mb-5">
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">AI Analysis Engine</h3>
+      <p class="text-sm text-gray-400">Generate PDD drafts, GHG calculations, investor packages, and SDG reports</p>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Left: Controls -->
+      <div class="space-y-4">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
+          <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-3">Select Project</h4>
+          <select id="ai-project-select" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500 mb-3">
+            <option>Oromia Soil Carbon Program</option>
+            <option>Bale Mountains REDD+ Phase II</option>
+            <option>Tigray Livestock Methane</option>
+            <option>Amhara Clean Cookstoves</option>
+            <option>SNNPR Agroforestry</option>
+          </select>
+          <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-3">Analysis Type</h4>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ai-type" value="pdd" checked class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">PDD Document Draft</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ai-type" value="ghg" class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">GHG Calculation Report</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ai-type" value="investor" class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">Investor Package</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ai-type" value="sdg" class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">SDG Co-benefits Report</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="ai-type" value="gcf" class="accent-green-600"><span class="text-xs text-gray-700 dark:text-gray-300">GCF Concept Note</span></label>
+          </div>
+          <button onclick="runAIAnalysis()" class="w-full mt-4 py-2.5 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-xl text-xs font-semibold hover:from-green-700 hover:to-teal-700 transition-all">
+            <i class="fas fa-robot mr-2"></i>Generate Report
+          </button>
+        </div>
+        <!-- AI Radar Chart -->
+        <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
+          <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-3">Project Scoring</h4>
+          <div class="h-44"><canvas id="chart-radar"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300">AI Output</h4>
+          <div class="flex gap-2">
+            <button onclick="copyAIOutput()" class="px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-200 transition-colors"><i class="fas fa-copy mr-1"></i>Copy</button>
+            <button onclick="downloadAIReport()" class="px-3 py-1.5 text-xs bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded-lg hover:bg-green-200 transition-colors"><i class="fas fa-download mr-1"></i>Export</button>
+          </div>
+        </div>
+        <div id="ai-output-area" class="min-h-80 bg-gray-50 dark:bg-gray-800 rounded-xl p-4 font-mono text-xs leading-relaxed text-gray-600 dark:text-gray-300 overflow-y-auto" style="max-height:500px">
+          <span class="text-gray-400 dark:text-gray-500">Select a project and analysis type, then click "Generate Report" to run the AI engine...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FINANCE HUB ===== -->
+<div id="view-finance" class="view fade-in">
+  <div class="mb-5">
+    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Finance Hub</h3>
+    <p class="text-sm text-gray-400">Global climate funds, DFI matching, and active finance instruments</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+    <!-- Finance chart -->
+    <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Carbon Market Prices ($/tCO₂e)</h3>
+        <span class="text-xs text-gray-400">Live market data</span>
+      </div>
+      <div class="h-48"><canvas id="chart-carbon-price"></canvas></div>
+    </div>
+    <!-- Finance summary -->
+    <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm mb-4">Finance Summary</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-xl">
+          <span class="text-xs text-gray-600 dark:text-gray-400">VCU Revenue</span>
+          <span class="font-bold text-sm text-green-600 dark:text-green-400">$12.4M</span>
+        </div>
+        <div class="flex justify-between items-center p-3 bg-teal-50 dark:bg-teal-900/20 rounded-xl">
+          <span class="text-xs text-gray-600 dark:text-gray-400">Green Bonds</span>
+          <span class="font-bold text-sm text-teal-600 dark:text-teal-400">$18.0M</span>
+        </div>
+        <div class="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+          <span class="text-xs text-gray-600 dark:text-gray-400">GCF Grants</span>
+          <span class="font-bold text-sm text-blue-600 dark:text-blue-400">$9.7M</span>
+        </div>
+        <div class="flex justify-between items-center p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
+          <span class="text-xs text-gray-600 dark:text-gray-400">AfDB Loans</span>
+          <span class="font-bold text-sm text-yellow-600 dark:text-yellow-400">$7.2M</span>
+        </div>
+        <div class="border-t border-gray-200 dark:border-gray-700 pt-3 flex justify-between items-center">
+          <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Total</span>
+          <span class="font-bold text-lg text-gray-900 dark:text-white">$47.3M</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fund matching -->
+  <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden mb-5">
+    <div class="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Global Climate Fund Matching</h3>
+      <button onclick="runFundMatch()" class="px-4 py-2 bg-green-600 text-white text-xs font-semibold rounded-xl hover:bg-green-700"><i class="fas fa-bolt mr-1"></i>Run AI Match</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead><tr class="text-left text-gray-400 bg-gray-50 dark:bg-gray-800">
+          <th class="px-5 py-3 font-medium">Fund / DFI</th>
+          <th class="px-5 py-3 font-medium">Type</th>
+          <th class="px-5 py-3 font-medium">Size</th>
+          <th class="px-5 py-3 font-medium">Ticket Range</th>
+          <th class="px-5 py-3 font-medium">AI Match Score</th>
+          <th class="px-5 py-3 font-medium">Action</th>
+        </tr></thead>
+        <tbody id="fund-table-body" class="divide-y divide-gray-50 dark:divide-gray-800"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BONDS & CREDITS ===== -->
+<div id="view-bonds" class="view fade-in">
+  <div class="mb-5">
+    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Bonds & Carbon Credits</h3>
+    <p class="text-sm text-gray-400">Issue carbon credits, green bonds, and climate bonds from verified projects</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bond-card glow-green" onclick="showBondModal('carbon')">
+      <div class="flex items-center gap-3 mb-3"><i class="fas fa-certificate text-green-300 text-2xl"></i><div><div class="font-bold">Carbon Credit (VCU)</div><div class="text-xs text-green-200">Voluntary Carbon Unit</div></div></div>
+      <div class="text-3xl font-bold mb-1">$18.40<span class="text-sm font-normal text-green-200">/tCO₂e</span></div>
+      <div class="text-xs text-green-200 mb-4">+$2.10 this month · High demand</div>
+      <div class="flex justify-between text-xs"><span class="text-green-200">847,320 VCUs issued</span><span class="font-bold text-green-300">Issue New →</span></div>
+    </div>
+    <div class="bond-card" style="background:linear-gradient(135deg,#1e3a5f,#1a4a7a)" onclick="showBondModal('green')">
+      <div class="flex items-center gap-3 mb-3"><i class="fas fa-leaf text-blue-300 text-2xl"></i><div><div class="font-bold">Green Bond</div><div class="text-xs text-blue-200">ICMA Principles Aligned</div></div></div>
+      <div class="text-3xl font-bold mb-1">$18M<span class="text-sm font-normal text-blue-200"> raised</span></div>
+      <div class="text-xs text-blue-200 mb-4">4.2% coupon · 7yr tenor</div>
+      <div class="flex justify-between text-xs"><span class="text-blue-200">2 bonds active</span><span class="font-bold text-blue-300">Issue New →</span></div>
+    </div>
+    <div class="bond-card" style="background:linear-gradient(135deg,#3b1e5f,#4a1a6a)" onclick="showBondModal('climate')">
+      <div class="flex items-center gap-3 mb-3"><i class="fas fa-globe text-purple-300 text-2xl"></i><div><div class="font-bold">Climate Bond</div><div class="text-xs text-purple-200">CBI Certified</div></div></div>
+      <div class="text-3xl font-bold mb-1">$9.7M<span class="text-sm font-normal text-purple-200"> pipeline</span></div>
+      <div class="text-xs text-purple-200 mb-4">Multi-sector · SDG linked</div>
+      <div class="flex justify-between text-xs"><span class="text-purple-200">In preparation</span><span class="font-bold text-purple-300">Launch →</span></div>
+    </div>
+  </div>
+
+  <!-- Active instruments table -->
+  <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div class="p-5 border-b border-gray-100 dark:border-gray-800">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Active Instruments</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead><tr class="text-left text-gray-400 bg-gray-50 dark:bg-gray-800">
+          <th class="px-5 py-3">Instrument</th><th class="px-5 py-3">Project</th><th class="px-5 py-3">Volume</th>
+          <th class="px-5 py-3">Value</th><th class="px-5 py-3">Registry</th><th class="px-5 py-3">Status</th>
+        </tr></thead>
+        <tbody id="instruments-table" class="divide-y divide-gray-50 dark:divide-gray-800"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GLOBAL INTELLIGENCE ===== -->
+<div id="view-intel" class="view fade-in">
+  <div class="mb-5">
+    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Global Intelligence</h3>
+    <p class="text-sm text-gray-400">Investor network, market intelligence, and COP32 preparation</p>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+    <!-- Investor Map placeholder -->
+    <div class="lg:col-span-2 bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Global Investor Network</h3>
+        <span class="text-xs text-gray-400">148 active investors</span>
+      </div>
+      <div class="relative bg-gradient-to-br from-slate-900 via-blue-950 to-teal-950 rounded-xl overflow-hidden" style="height:200px">
+        <!-- World map dots simulation -->
+        <svg viewBox="0 0 400 200" class="w-full h-full opacity-70">
+          <defs><radialGradient id="glow"><stop offset="0%" stop-color="#22c55e" stop-opacity=".8"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></radialGradient></defs>
+          <!-- Continents rough outline -->
+          <rect width="400" height="200" fill="transparent"/>
+          <!-- North America -->
+          <ellipse cx="80" cy="70" rx="40" ry="30" fill="#1e3a5f" opacity=".6"/>
+          <!-- Europe -->
+          <ellipse cx="200" cy="60" rx="25" ry="20" fill="#1e3a5f" opacity=".6"/>
+          <!-- Africa (Ethiopia highlighted) -->
+          <ellipse cx="215" cy="115" rx="30" ry="40" fill="#065f46" opacity=".7"/>
+          <!-- Asia -->
+          <ellipse cx="305" cy="70" rx="55" ry="35" fill="#1e3a5f" opacity=".6"/>
+          <!-- Investor dots -->
+          <circle cx="80" cy="65" r="4" fill="#22c55e" class="satellite-pulse"/>
+          <circle cx="95" cy="80" r="3" fill="#22c55e" opacity=".8" style="animation-delay:.3s" class="satellite-pulse"/>
+          <circle cx="200" cy="55" r="4" fill="#22c55e" class="satellite-pulse" style="animation-delay:.6s"/>
+          <circle cx="215" cy="58" r="3" fill="#22c55e" opacity=".7" style="animation-delay:.9s" class="satellite-pulse"/>
+          <circle cx="195" cy="65" r="2.5" fill="#fbbf24" class="satellite-pulse" style="animation-delay:1.2s"/>
+          <!-- Ethiopia dot (larger) -->
+          <circle cx="220" cy="112" r="6" fill="#4ade80" class="satellite-pulse"/>
+          <circle cx="220" cy="112" r="12" fill="url(#glow)" opacity=".5"/>
+          <circle cx="310" cy="65" r="3.5" fill="#22c55e" class="satellite-pulse" style="animation-delay:.4s"/>
+          <circle cx="325" cy="75" r="3" fill="#22c55e" class="satellite-pulse" style="animation-delay:.8s"/>
+          <circle cx="350" cy="130" r="3" fill="#22c55e" class="satellite-pulse" style="animation-delay:1.5s"/>
+          <!-- Lines from Ethiopia to investors -->
+          <line x1="220" y1="112" x2="80" y2="65" stroke="#22c55e" stroke-width=".5" opacity=".3"/>
+          <line x1="220" y1="112" x2="200" y2="55" stroke="#22c55e" stroke-width=".5" opacity=".3"/>
+          <line x1="220" y1="112" x2="310" y2="65" stroke="#22c55e" stroke-width=".5" opacity=".3"/>
+          <!-- Labels -->
+          <text x="215" y="130" fill="#4ade80" font-size="7" text-anchor="middle">Ethiopia</text>
+          <text x="76" y="48" fill="white" font-size="6" opacity=".7">New York</text>
+          <text x="196" y="44" fill="white" font-size="6" opacity=".7">London</text>
+          <text x="305" y="52" fill="white" font-size="6" opacity=".7">Singapore</text>
+        </svg>
+        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap gap-2">
+          <div class="flex items-center gap-1 text-xs text-green-300"><span class="w-2 h-2 bg-green-400 rounded-full"></span>Active (89)</div>
+          <div class="flex items-center gap-1 text-xs text-yellow-300"><span class="w-2 h-2 bg-yellow-400 rounded-full"></span>Interested (41)</div>
+          <div class="flex items-center gap-1 text-xs text-blue-300"><span class="w-2 h-2 bg-blue-400 rounded-full"></span>Exchanges (18)</div>
+        </div>
+      </div>
+      <!-- Market intelligence -->
+      <div class="grid grid-cols-3 gap-3 mt-4">
+        <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-gray-900 dark:text-white">$18.40</div><div class="text-xs text-gray-400">VCU Price</div></div>
+        <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-green-600 dark:text-green-400">↑ 12%</div><div class="text-xs text-gray-400">30-day trend</div></div>
+        <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-gray-900 dark:text-white">$64B</div><div class="text-xs text-gray-400">Market cap</div></div>
+      </div>
+    </div>
+
+    <!-- COP32 countdown -->
+    <div class="space-y-4">
+      <div class="bg-gradient-to-br from-green-800 to-teal-900 rounded-2xl p-5 text-white">
+        <div class="text-xs text-green-300 mb-2 uppercase tracking-wider font-semibold">COP32 Target Launch</div>
+        <div class="text-4xl font-bold mb-1" id="intel-cop-days">548</div>
+        <div class="text-sm text-green-200 mb-4">days remaining</div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white/10 rounded-lg p-2"><div class="text-xl font-bold" id="days-d">548</div><div class="text-xs text-green-200">Days</div></div>
+          <div class="bg-white/10 rounded-lg p-2"><div class="text-xl font-bold">18</div><div class="text-xs text-green-200">Months</div></div>
+          <div class="bg-white/10 rounded-lg p-2"><div class="text-xl font-bold">1</div><div class="text-xs text-green-200">Year</div></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-4">
+        <h4 class="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-3">Global News Feed</h4>
+        <div class="space-y-3" id="news-feed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Investors -->
+  <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Featured Investors & Funds</h3>
+      <button class="text-xs text-green-600 dark:text-green-400 hover:underline">View all 148 →</button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="investor-cards"></div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div id="view-settings" class="view fade-in">
+  <div class="max-w-2xl mx-auto">
+    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-5">Settings</h3>
+    <div class="space-y-4">
+      <!-- Profile -->
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">User Profile</h4>
+        <div class="flex items-center gap-4 mb-5">
+          <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">D</div>
+          <div>
+            <div class="font-bold text-gray-900 dark:text-white">Demo User</div>
+            <div id="settings-role-label" class="text-sm text-gray-500 dark:text-gray-400">MoPD · Ministry of Planning & Development</div>
+            <button class="mt-1 text-xs text-green-600 dark:text-green-400 hover:underline">Change photo</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">First Name</label><input value="Demo" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"></div>
+          <div><label class="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Last Name</label><input value="User" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"></div>
+          <div><label class="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Email</label><input value="demo@mopd.gov.et" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"></div>
+          <div><label class="block text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">Organization</label><input value="Ministry of Planning & Development" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"></div>
+        </div>
+        <button class="mt-4 px-5 py-2 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors">Save Profile</button>
+      </div>
+      <!-- Appearance -->
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">Appearance</h4>
+        <div class="grid grid-cols-2 gap-3">
+          <div onclick="setTheme('light')" id="theme-light-card" class="cursor-pointer border-2 border-green-500 rounded-xl p-4 text-center bg-gray-50">
+            <i class="fas fa-sun text-yellow-500 text-2xl mb-2 block"></i>
+            <div class="text-sm font-semibold text-gray-800">Light Mode</div>
+          </div>
+          <div onclick="setTheme('dark')" id="theme-dark-card" class="cursor-pointer border border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center bg-gray-800">
+            <i class="fas fa-moon text-blue-400 text-2xl mb-2 block"></i>
+            <div class="text-sm font-semibold text-white">Dark Mode</div>
+          </div>
+        </div>
+      </div>
+      <!-- Language -->
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">Language</h4>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="setLang('en')" class="flex items-center gap-3 p-3 border-2 border-green-500 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <span class="text-2xl">🇬🇧</span><div class="text-left"><div class="text-sm font-semibold text-gray-800 dark:text-white">English</div><div class="text-xs text-gray-400">Platform default</div></div>
+          </button>
+          <button onclick="setLang('am')" class="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <span class="text-2xl">🇪🇹</span><div class="text-left"><div class="text-sm font-semibold text-gray-800 dark:text-white">አማርኛ</div><div class="text-xs text-gray-400">Amharic</div></div>
+          </button>
+        </div>
+      </div>
+      <!-- Platform info -->
+      <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-3">Platform Information</h4>
+        <div class="space-y-2 text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex justify-between"><span>Platform</span><span class="font-semibold text-gray-700 dark:text-gray-300">Timret · Reference Architecture v2</span></div>
+          <div class="flex justify-between"><span>Status</span><span class="font-semibold text-amber-600 dark:text-amber-400">Concept / Illustrative</span></div>
+          <div class="flex justify-between"><span>Aligned With</span><span class="font-semibold text-gray-700 dark:text-gray-300">NCMS 2025–2035 · NDC 3.0</span></div>
+          <div class="flex justify-between"><span>Host Country DNA</span><span class="font-semibold text-gray-700 dark:text-gray-300">EPA (Ethiopia)</span></div>
+          <div class="flex justify-between"><span>GCF NDA</span><span class="font-semibold text-gray-700 dark:text-gray-300">Ministry of Finance</span></div>
+          <div class="flex justify-between"><span>Lead Agency (NCMS)</span><span class="font-semibold text-gray-700 dark:text-gray-300">Ministry of Planning & Dev.</span></div>
+          <div class="flex justify-between"><span>Target Event</span><span class="font-semibold text-green-600 dark:text-green-400">COP32 · Addis Ababa · 2027</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div><!-- end main-app -->
+
+<!-- ===== MODALS ===== -->
+<!-- Notification Modal -->
+<div id="modal-notifications" class="hidden fixed inset-0 z-50 flex items-start justify-end p-4 modal-bg">
+  <div class="w-80 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 mt-14 fade-in">
+    <div class="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+      <h3 class="font-semibold text-gray-800 dark:text-white text-sm">Notifications</h3>
+      <button onclick="closeModal('modal-notifications')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-3 space-y-2 max-h-96 overflow-y-auto" id="notif-list"></div>
+  </div>
+</div>
+
+<!-- Bond Issuance Modal -->
+<div id="modal-bond" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-bg bg-black/40">
+  <div class="w-full max-w-lg mx-4 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 fade-in">
+    <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+      <h3 id="bond-modal-title" class="font-bold text-gray-800 dark:text-white">Issue Carbon Credit</h3>
+      <button onclick="closeModal('modal-bond')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fas fa-times text-lg"></i></button>
+    </div>
+    <div class="p-6 space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Project</label>
+          <select class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+            <option>Oromia Soil Carbon Program</option><option>Bale Mountains REDD+</option><option>Tigray Livestock</option>
+          </select>
+        </div>
+        <div><label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Volume</label>
+          <input id="bond-volume" type="number" placeholder="e.g. 50000" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Price ($)</label>
+          <input type="number" placeholder="18.40" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+        <div><label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Registry</label>
+          <select class="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+            <option>Verra VCS</option><option>Gold Standard</option><option>Ethiopia National Registry</option>
+          </select>
+        </div>
+      </div>
+      <div id="bond-estimate" class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+        <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Estimated Revenue</div>
+        <div class="text-2xl font-bold text-green-700 dark:text-green-400">$920,000</div>
+        <div class="text-xs text-gray-400 mt-0.5">50,000 tCO₂e × $18.40 (minus 0% platform fee)</div>
+      </div>
+      <button onclick="confirmIssuance()" class="w-full py-3 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-xl text-sm font-semibold hover:from-green-700 hover:to-teal-700 transition-all">
+        <i class="fas fa-certificate mr-2"></i>Confirm Issuance on Blockchain
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Toast -->
+<div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-3 fade-in">
+  <i id="toast-icon" class="fas fa-check-circle text-green-500"></i>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+// ============================================================
+// APP STATE
+// ============================================================
+const APP = {
+  theme: 'light',
+  lang: 'en',
+  role: 'mopd',
+  builderStep: 1,
+  charts: {},
+  aiTyping: false,
+  notifications: [
+    {icon:'fa-check-circle',color:'text-green-500',msg:'Humbo AR project: 73,000+ VERs issued (CDM, ref.)',time:'Reference'},
+    {icon:'fa-coins',color:'text-yellow-500',msg:'BioCarbon ISFL ERPA — $40M signed (Oromia, 2023)',time:'Reference'},
+    {icon:'fa-file-lines',color:'text-blue-500',msg:'Carbon Market Proclamation: MoJ legal review stage',time:'Feb 2026'},
+    {icon:'fa-landmark',color:'text-teal-500',msg:'MoF seeking GCF accreditation upgrade (USD 250M tier)',time:'Ongoing'},
+    {icon:'fa-globe',color:'text-purple-500',msg:'COP32 preparation: Addis Ababa secretariat setup',time:'2026–27'},
+  ],
+  sectors: [
+    {id:'for',name:'Forestry & Land Use',icon:'🌳',color:'bg-emerald-100 dark:bg-emerald-900/30',text:'text-emerald-700 dark:text-emerald-400',projects:'Ref.',credits:'77%+',finance:'NDC Priority',
+     desc:'REDD+, afforestation, agroforestry — highest NDC 3.0 mitigation share (>77%)',
+     methods:['VM0007 – REDD+ Framework','VM0010 – Afforestation','GS4GG A/R Methodology'],
+     pathways:['Article 6.2 Cooperative Approaches','Verra VCS','Gold Standard','World Bank ISFL']},
+    {id:'agri',name:'Agriculture',icon:'🌾',color:'bg-green-100 dark:bg-green-900/30',text:'text-green-700 dark:text-green-400',projects:'Ref.',credits:'~75%',finance:'CSAIP 2024',
+     desc:'Climate-smart agriculture per CSAIP — 75% of national GHG (excl. LULUCF)',
+     methods:['VM0042 – Improved Agricultural Land Mgmt','VM0017 – Reduced Tillage'],
+     pathways:['Article 6','GCF Adaptation','IFAD Rural Development']},
+    {id:'ener',name:'Renewable Energy',icon:'⚡',color:'bg-yellow-100 dark:bg-yellow-900/30',text:'text-yellow-700 dark:text-yellow-400',projects:'Ref.',credits:'5,250+ MW',finance:'GERD online',
+     desc:'Hydropower (GERD), solar, mini-grids — a key NDC mitigation lever',
+     methods:['AMS-I.A – Solar','AMS-I.D – Grid-connected RE','ACM0002'],
+     pathways:['Article 6.4','Green Bonds','DFI loans']},
+    {id:'clean',name:'Clean Cooking',icon:'🔥',color:'bg-orange-100 dark:bg-orange-900/30',text:'text-orange-700 dark:text-orange-400',projects:'Ref.',credits:'High potential',finance:'NCMS priority',
+     desc:'Improved cookstoves, ethanol, biogas — named in NCMS 2025-2035',
+     methods:['AMS-II.G – Clean Cookstoves','GS TPDDTEC','VMR0006'],
+     pathways:['Voluntary Carbon Market','GCF','Results-Based Finance']},
+    {id:'live',name:'Livestock',icon:'🐄',color:'bg-amber-100 dark:bg-amber-900/30',text:'text-amber-700 dark:text-amber-400',projects:'Ref.',credits:'CH₄ focus',finance:'Ag-linked',
+     desc:'Enteric methane, manure management, improved feed — CSAIP aligned',
+     methods:['AMS-III.AH – Methane Avoidance','VM0041 – Manure Mgmt'],
+     pathways:['Article 6','IFAD','FAO programs']},
+    {id:'emob',name:'E-Mobility',icon:'🚗',color:'bg-cyan-100 dark:bg-cyan-900/30',text:'text-cyan-700 dark:text-cyan-400',projects:'Ref.',credits:'Emerging',finance:'ICEV ban 2024',
+     desc:'First-in-world ban on ICEV imports (2024) — EV transition opportunity',
+     methods:['AMS-III.C – EV Transport','GS Transport Methodology'],
+     pathways:['Green Bonds','DFI','CORSIA (via Ethiopian Airlines)']},
+    {id:'ind',name:'Green Industrialization',icon:'🏭',color:'bg-slate-100 dark:bg-slate-900/30',text:'text-slate-700 dark:text-slate-400',projects:'Ref.',credits:'Cross-cutting',finance:'10YDP',
+     desc:'Cement, steel, textiles — efficiency & fuel-switching per 10-Year Dev. Plan',
+     methods:['AM0068 – Industrial efficiency','VM0007'],
+     pathways:['CBAM compliance','Green Bonds','World Bank']},
+    {id:'cli',name:'Adaptation & Resilience',icon:'🛡️',color:'bg-blue-100 dark:bg-blue-900/30',text:'text-blue-700 dark:text-blue-400',projects:'Ref.',credits:'N/A',finance:'GCF track',
+     desc:'Climate-smart irrigation, WASH, early warning, health — NDC 3.0 priorities',
+     methods:['GCF Adaptation Framework','LDCF Criteria','NAP-aligned'],
+     pathways:['GCF Grants','Adaptation Fund','LDCF','Loss & Damage Fund']},
+  ],
+  projects: [
+    {id:'REF-01',name:'Humbo Assisted Natural Regeneration',sector:'Forestry',region:'SWEP (Wolaita)',stage:'Active',credits:73000,value:'Ref. data',verifier:'Gold Standard · GS10220',source:'worldvision.org / forliance.com'},
+    {id:'REF-02',name:'Sodo Community Managed Reforestation',sector:'Forestry',region:'SWEP (Damota)',stage:'Active',credits:7284,value:'Ref. data',verifier:'Gold Standard · GS3007',source:'forliance.com'},
+    {id:'REF-03',name:'African Bamboo ARR Project',sector:'Forestry',region:'Oromia',stage:'Verification',credits:242000,value:'Ref. data',verifier:'Verra VCS · ARR',source:'verra.org registry'},
+    {id:'REF-04',name:'MfM Small-Scale Afforestation',sector:'Forestry',region:'Amhara (S. Wollo)',stage:'Active',credits:0,value:'Ref. data',verifier:'Verra VCS',source:'verra.org registry'},
+    {id:'REF-05',name:'EARRP — Jama-Urji Farmers Managed Forestry',sector:'Forestry',region:'Oromia',stage:'Verification',credits:0,value:'Ref. data',verifier:'Verra VCS · Multi-country',source:'verra.org registry'},
+    {id:'REF-06',name:'BioCarbon Fund ISFL (Oromia Landscape)',sector:'Agriculture',region:'Oromia',stage:'Active',credits:0,value:'$40M ERPA · World Bank',verifier:'World Bank ISFL',source:'worldbank.org · 2023 ERPA'},
+    {id:'REF-07',name:'Climate-Smart Agriculture Invest. Plan (CSAIP)',sector:'Agriculture',region:'National',stage:'Strategy',credits:0,value:'See MoA 2024',verifier:'GoE / FAO',source:'mopd.gov.et'},
+    {id:'REF-08',name:'Green Legacy Initiative',sector:'Forestry',region:'National',stage:'Implementation',credits:0,value:'Domestic',verifier:'Office of the PM',source:'pmo.gov.et'},
+  ],
+  funds: [
+    {name:'Green Climate Fund (GCF)',type:'Multilateral · MoF is NDA',size:'$15B+',ticket:'$10M–$250M',match:95,url:'greenclimate.fund'},
+    {name:'African Development Bank',type:'DFI · Active in Ethiopia',size:'$3B+/yr',ticket:'$2M–$80M',match:90,url:'afdb.org'},
+    {name:'World Bank — BioCarbon Fund ISFL',type:'Precedent: $40M ERPA',size:'ISFL Programme',ticket:'Programmatic',match:92,url:'biocarbonfund-isfl.org'},
+    {name:'IFAD',type:'UN Agency · Rural',size:'$3.5B',ticket:'$1M–$40M',match:85,url:'ifad.org'},
+    {name:'Adaptation Fund',type:'UNFCCC',size:'$900M',ticket:'$0.5M–$10M',match:80,url:'adaptation-fund.org'},
+    {name:'Least Developed Countries Fund (LDCF)',type:'GEF-managed',size:'$1.3B cumulative',ticket:'$1M–$10M',match:82,url:'thegef.org'},
+    {name:'Verra (VCS Registry)',type:'Voluntary Market Registry',size:'Market-based',ticket:'$0.1M+',match:90,url:'verra.org'},
+    {name:'Gold Standard',type:'Voluntary Market Registry',size:'Market-based',ticket:'$0.1M+',match:88,url:'goldstandard.org'},
+  ],
+  instruments: [
+    {type:'CER (CDM)',project:'Humbo AR (GS10220)',volume:'~73,000+ tCO₂e issued',value:'Ref.',registry:'UNFCCC CDM',status:'Ref.'},
+    {type:'GS VER',project:'Sodo/Humbo (GS3007)',volume:'~7,284 tCO₂e/yr',value:'Ref.',registry:'Gold Standard',status:'Ref.'},
+    {type:'ERPA',project:'BioCarbon ISFL — Oromia',volume:'Up to 4 Mt CO₂e by 2030',value:'Up to $40M',registry:'World Bank',status:'Signed · 2023'},
+    {type:'VCU (ARR)',project:'African Bamboo Project',volume:'~7.26 Mt CO₂e over 30 yrs',value:'Ref.',registry:'Verra VCS',status:'Listed'},
+    {type:'Article 6.2',project:'TBD — per NCMS 2025–2035',volume:'TBD',value:'TBD',registry:'Ethiopia (DNA: EPA)',status:'Framework stage'},
+  ],
+  investors: [
+    {name:'Green Climate Fund',type:'Multilateral · GCF',flag:'🌍',aum:'$15B+',focus:'NDC 3.0 implementation'},
+    {name:'African Development Bank',type:'Regional DFI',flag:'🌍',aum:'$3B/yr',focus:'African climate finance'},
+    {name:'World Bank BioCarbon Fund',type:'Multilateral',flag:'🌐',aum:'ISFL programme',focus:'Landscape-scale ERPA (Oromia precedent)'},
+    {name:'GGGI Ethiopia',type:'Implementing Partner',flag:'🤝',aum:'Technical',focus:'Carbon Market Proclamation support'},
+  ],
+  news: [
+    {title:'Ethiopia launches NDC 3.0 at ACS2: 70.3% conditional reduction by 2035',source:'MoPD · Sept 2025',color:'text-green-600'},
+    {title:'Ethiopia endorsed by African Group to host COP32 in Addis Ababa',source:'AGN / UNFCCC · Nov 2025',color:'text-blue-600'},
+    {title:'National Carbon Market Strategy (2025–2035) published by MoPD',source:'MoPD · June 2025',color:'text-teal-600'},
+    {title:'Draft Carbon Market Proclamation under legal review at MoJ',source:'GGGI · Feb 2026',color:'text-purple-600'},
+  ],
+};
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  const lf = document.getElementById('login-form');
+  const rf = document.getElementById('register-form');
+  const tl = document.getElementById('tab-login');
+  const tr = document.getElementById('tab-register');
+  if(tab==='login'){
+    lf.classList.remove('hidden'); rf.classList.add('hidden');
+    tl.classList.add('bg-white','dark:bg-gray-700','shadow','text-gray-900','dark:text-white');
+    tl.classList.remove('text-gray-500','dark:text-gray-400');
+    tr.classList.remove('bg-white','dark:bg-gray-700','shadow','text-gray-900','dark:text-white');
+    tr.classList.add('text-gray-500','dark:text-gray-400');
+  } else {
+    rf.classList.remove('hidden'); lf.classList.add('hidden');
+    tr.classList.add('bg-white','dark:bg-gray-700','shadow','text-gray-900','dark:text-white');
+    tr.classList.remove('text-gray-500','dark:text-gray-400');
+    tl.classList.remove('bg-white','dark:bg-gray-700','shadow','text-gray-900','dark:text-white');
+    tl.classList.add('text-gray-500','dark:text-gray-400');
+  }
+}
+function selectRole(el, role) {
+  document.querySelectorAll('.login-role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  APP.role = role;
+}
+function doLogin() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('main-app').classList.add('flex');
+  updateUserInfo();
+  showView('dashboard');
+  calculateCOP();
+}
+function doLogout() {
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('flex');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+const roleLabels = {
+  mopd:'MoPD · Ministry of Planning & Development',
+  epa:'EPA · Environmental Protection Authority',
+  mof:'MoF / CRGE · GCF National Designated Authority',
+  efd:'EFD · Ethiopian Forestry Development',
+  dev:'Project Developer',
+  partner:'Development Partner (GGGI / UNDP / GCF)'
+};
+function updateUserInfo() {
+  const rl = roleLabels[APP.role] || 'Platform User';
+  document.getElementById('user-role-label').textContent = rl;
+  document.getElementById('settings-role-label').textContent = rl;
+}
+
+// ============================================================
+// VIEWS
+// ============================================================
+const viewTitles = {
+  dashboard:'Dashboard', sectors:'Sectors Hub', builder:'Project Builder',
+  pipeline:'Project Pipeline', mrv:'MRV Platform', ai:'AI Analysis Engine',
+  finance:'Finance Hub', bonds:'Bonds & Credits', intel:'Global Intelligence', settings:'Settings'
+};
+function showView(view) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el = document.getElementById('view-'+view);
+  if(el) { el.classList.add('active'); el.classList.add('fade-in'); }
+  document.getElementById('view-title').textContent = viewTitles[view] || view;
+  // Highlight nav
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+view+"'")) n.classList.add('active');
+  });
+  // Initialize view-specific content
+  setTimeout(()=>{
+    if(view==='dashboard') initDashboard();
+    if(view==='sectors') initSectors();
+    if(view==='pipeline') initPipeline();
+    if(view==='mrv') initMRV();
+    if(view==='finance') initFinance();
+    if(view==='bonds') initBonds();
+    if(view==='intel') initIntel();
+    if(view==='ai') initAI();
+  }, 50);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function initDashboard() {
+  renderRecentProjects();
+  renderActivityFeed();
+  initChartCredits();
+  initChartSectors();
+  initChartFinance();
+}
+function renderRecentProjects() {
+  const colors = {Agriculture:'bg-green-100 text-green-700',Forestry:'bg-emerald-100 text-emerald-700',Livestock:'bg-orange-100 text-orange-700',Energy:'bg-yellow-100 text-yellow-700'};
+  const stages = {Active:'bg-green-500',Verification:'bg-blue-500',Finance:'bg-purple-500','PDD Draft':'bg-yellow-500',Assessment:'bg-gray-400',Intake:'bg-gray-300'};
+  document.getElementById('recent-projects-list').innerHTML = APP.projects.slice(0,4).map(p=>`
+    <div class="flex items-center gap-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 -mx-2 px-2 py-1.5 rounded-xl transition-colors" onclick="showView('pipeline')">
+      <div class="w-2 h-8 ${stages[p.stage]||'bg-gray-300'} rounded-full flex-shrink-0"></div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">${p.name}</div>
+        <div class="text-xs text-gray-400">${p.region} · ${p.stage}</div>
+      </div>
+      <span class="text-xs px-2 py-0.5 rounded-full ${colors[p.sector]||'bg-gray-100 text-gray-600'} dark:bg-opacity-20 flex-shrink-0">${p.sector.split(' ')[0]}</span>
+    </div>`).join('');
+}
+function renderActivityFeed() {
+  const items = [
+    {icon:'fa-check-circle',color:'text-green-500',msg:'VM0042 methodology validated for Oromia project',time:'2h ago'},
+    {icon:'fa-satellite',color:'text-blue-500',msg:'Sentinel-2 coverage updated across 12 sites',time:'4h ago'},
+    {icon:'fa-cube',color:'text-teal-500',msg:'1,247 new records anchored on Hedera blockchain',time:'6h ago'},
+    {icon:'fa-coins',color:'text-yellow-500',msg:'GCF Concept Note submitted — Bale REDD+',time:'1d ago'},
+    {icon:'fa-user-plus',color:'text-purple-500',msg:'New verifier joined: Bureau Veritas Ethiopia',time:'2d ago'},
+  ];
+  document.getElementById('activity-feed').innerHTML = items.map(i=>`
+    <div class="flex items-start gap-3">
+      <i class="fas ${i.icon} ${i.color} mt-0.5 text-sm flex-shrink-0"></i>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs text-gray-700 dark:text-gray-300">${i.msg}</div>
+        <div class="text-xs text-gray-400 mt-0.5">${i.time}</div>
+      </div>
+    </div>`).join('');
+}
+function initChartCredits() {
+  destroyChart('chart-credits');
+  const ctx = document.getElementById('chart-credits');
+  if(!ctx) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+  APP.charts['chart-credits'] = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[{
+        label:'tCO₂e',
+        data:[52000,61000,58000,74000,80000,92000,87000,96000,110000,125000,118000,132000],
+        backgroundColor:'rgba(22,163,74,0.7)',
+        borderColor:'#16a34a',borderWidth:1,borderRadius:4
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gridColor},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10}}},
+              y:{grid:{color:gridColor},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10},callback:v=>(v/1000)+'K'}}}}
+  });
+}
+function initChartSectors() {
+  destroyChart('chart-sectors');
+  const ctx = document.getElementById('chart-sectors');
+  if(!ctx) return;
+  APP.charts['chart-sectors'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['Agriculture','Forestry','Livestock','Energy','Water','Other'],
+      datasets:[{data:[37,19,16,12,6,10],
+        backgroundColor:['#16a34a','#059669','#ea580c','#eab308','#0891b2','#7c3aed'],
+        borderWidth:0,hoverOffset:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}
+  });
+  const colors=['bg-green-500','bg-emerald-500','bg-orange-500','bg-yellow-500','bg-cyan-500','bg-purple-500'];
+  const labels=['Agriculture','Forestry','Livestock','Energy','Water','Other'];
+  const vals=[37,19,16,12,6,10];
+  document.getElementById('sector-legend').innerHTML = labels.slice(0,4).map((l,i)=>`
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${colors[i]}"></span><span class="text-xs text-gray-600 dark:text-gray-400">${l}</span></div>
+      <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">${vals[i]}%</span>
+    </div>`).join('');
+}
+function initChartFinance() {
+  destroyChart('chart-finance');
+  const ctx = document.getElementById('chart-finance');
+  if(!ctx) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  APP.charts['chart-finance'] = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['Q1 25','Q2 25','Q3 25','Q4 25','Q1 26'],
+      datasets:[{
+        label:'$M',
+        data:[8.2,15.6,28.4,38.9,47.3],
+        borderColor:'#0d9488',backgroundColor:'rgba(13,148,136,0.1)',
+        fill:true,tension:0.4,pointBackgroundColor:'#0d9488',pointRadius:4
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10}}},
+              y:{grid:{color:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)'},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10},callback:v=>'$'+v+'M'}}}}
+  });
+}
+
+// ============================================================
+// SECTORS
+// ============================================================
+function initSectors() {
+  document.getElementById('sectors-grid').innerHTML = APP.sectors.map(s=>`
+    <div class="sector-card bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 card-hover" onclick="showSectorDetail('${s.id}')">
+      <div class="text-3xl mb-3">${s.icon}</div>
+      <div class="font-bold text-gray-800 dark:text-white text-sm mb-1">${s.name}</div>
+      <div class="text-xs text-gray-400 mb-3 leading-relaxed">${s.desc.substring(0,55)}...</div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-gray-700 dark:text-gray-300">${s.projects} projects</span>
+        <span class="text-xs ${s.text} font-semibold">${s.credits} tCO₂e</span>
+      </div>
+    </div>`).join('');
+}
+function showSectorDetail(id) {
+  const s = APP.sectors.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('sector-detail').classList.remove('hidden');
+  document.getElementById('sd-icon').className = `w-12 h-12 ${s.color} rounded-xl flex items-center justify-center text-2xl`;
+  document.getElementById('sd-icon').textContent = s.icon;
+  document.getElementById('sd-name').textContent = s.name;
+  document.getElementById('sd-sub').textContent = s.desc;
+  document.getElementById('sd-stats').innerHTML = `
+    <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-gray-900 dark:text-white">${s.projects}</div><div class="text-xs text-gray-400">Projects</div></div>
+    <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-gray-900 dark:text-white">${s.credits}</div><div class="text-xs text-gray-400">tCO₂e</div></div>
+    <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-green-600 dark:text-green-400">${s.finance}</div><div class="text-xs text-gray-400">Finance</div></div>
+    <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl text-center"><div class="text-lg font-bold text-gray-900 dark:text-white">VCS</div><div class="text-xs text-gray-400">Registry</div></div>`;
+  document.getElementById('sd-methodologies').innerHTML = s.methods.map(m=>`<div class="flex items-center gap-2 p-2 bg-green-50 dark:bg-green-900/20 rounded-lg"><i class="fas fa-check text-green-500 text-xs"></i><span class="text-xs text-gray-700 dark:text-gray-300">${m}</span></div>`).join('');
+  document.getElementById('sd-pathways').innerHTML = s.pathways.map(p=>`<div class="flex items-center gap-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg"><i class="fas fa-arrow-right text-blue-500 text-xs"></i><span class="text-xs text-gray-700 dark:text-gray-300">${p}</span></div>`).join('');
+  document.getElementById('sector-detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ============================================================
+// PIPELINE
+// ============================================================
+function initPipeline() {
+  const stages = [
+    {name:'Intake',color:'bg-gray-100 dark:bg-gray-800',badge:'bg-gray-400',projects:['P007']},
+    {name:'Assessment',color:'bg-blue-50 dark:bg-blue-900/20',badge:'bg-blue-400',projects:['P005']},
+    {name:'PDD Draft',color:'bg-yellow-50 dark:bg-yellow-900/20',badge:'bg-yellow-400',projects:['P004']},
+    {name:'Verification',color:'bg-orange-50 dark:bg-orange-900/20',badge:'bg-orange-400',projects:['P002']},
+    {name:'Finance',color:'bg-purple-50 dark:bg-purple-900/20',badge:'bg-purple-400',projects:['P003','P008']},
+    {name:'Active',color:'bg-green-50 dark:bg-green-900/20',badge:'bg-green-500',projects:['P001','P006']},
+  ];
+  const sColors = {Agriculture:'bg-green-100 text-green-700',Forestry:'bg-emerald-100 text-emerald-700',Livestock:'bg-orange-100 text-orange-700',Energy:'bg-yellow-100 text-yellow-700','Water & Land':'bg-cyan-100 text-cyan-700'};
+  document.getElementById('kanban-board').innerHTML = stages.map(st=>`
+    <div class="w-52 flex-shrink-0">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full ${st.badge}"></span>
+        <span class="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">${st.name}</span>
+        <span class="ml-auto text-xs bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 px-2 py-0.5 rounded-full">${st.projects.length}</span>
+      </div>
+      <div class="space-y-2 kanban-col">
+        ${st.projects.map(pid=>{
+          const p = APP.projects.find(x=>x.id===pid);
+          if(!p) return '';
+          return `<div class="kanban-card bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-3 shadow-sm">
+            <div class="text-xs font-semibold text-gray-800 dark:text-gray-200 mb-1.5 leading-tight">${p.name}</div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs px-2 py-0.5 rounded-full ${sColors[p.sector]||'bg-gray-100 text-gray-600'}">${p.sector.split(' ')[0]}</span>
+              <span class="text-xs text-gray-400">${p.region}</span>
+            </div>
+            ${p.credits?`<div class="mt-2 text-xs text-gray-500 dark:text-gray-400">${(p.credits/1000).toFixed(0)}K tCO₂e</div>`:''}
+          </div>`;
+        }).join('')}
+        <div class="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center cursor-pointer hover:border-green-400 transition-colors" onclick="showView('builder')">
+          <i class="fas fa-plus text-gray-300 dark:text-gray-600 text-sm"></i>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// MRV
+// ============================================================
+function initMRV() {
+  initChartMRV();
+  renderMRVTable();
+}
+function initChartMRV() {
+  destroyChart('chart-mrv-line');
+  const ctx = document.getElementById('chart-mrv-line');
+  if(!ctx) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  const labels = Array.from({length:24},(_,i)=>{ const h=Math.floor(i*0.5); return h+':'+((i%2)?'30':'00'); });
+  const data = Array.from({length:24},()=>Math.floor(2200+Math.random()*800));
+  APP.charts['chart-mrv-line'] = new Chart(ctx, {
+    type:'line',
+    data:{labels,datasets:[{
+      label:'tCO₂e/hr',data,
+      borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',
+      fill:true,tension:0.4,pointRadius:0,borderWidth:2
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:9},maxTicksLimit:8}},
+              y:{grid:{color:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)'},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:9}}}}}
+  });
+  // Simulate live updates
+  setInterval(()=>{
+    if(!document.getElementById('view-mrv').classList.contains('active')) return;
+    APP.charts['chart-mrv-line'].data.datasets[0].data.push(Math.floor(2200+Math.random()*800));
+    APP.charts['chart-mrv-line'].data.datasets[0].data.shift();
+    APP.charts['chart-mrv-line'].update('none');
+  },3000);
+}
+function renderMRVTable() {
+  const statusBadge = s => s==='Active'?'<span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-xs">Active</span>':'<span class="px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-xs">Pending</span>';
+  const rows = APP.projects.slice(0,6).map(p=>`
+    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+      <td class="px-5 py-3 font-medium text-gray-800 dark:text-gray-200">${p.name}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${p.sector}</td>
+      <td class="px-5 py-3 font-bold text-gray-700 dark:text-gray-300">${p.credits?(p.credits/1000).toFixed(0)+'K':'-'}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${p.stage==='Active'?'Apr 15, 2026':'Pending'}</td>
+      <td class="px-5 py-3"><span class="font-mono text-xs text-teal-600 dark:text-teal-400">${p.stage==='Active'?'0x'+Math.random().toString(16).substr(2,8).toUpperCase():'—'}</span></td>
+      <td class="px-5 py-3">${statusBadge(p.stage==='Active'?'Active':'Pending')}</td>
+    </tr>`).join('');
+  document.getElementById('mrv-table-body').innerHTML = rows;
+}
+
+// ============================================================
+// AI ANALYSIS
+// ============================================================
+function initAI() {
+  destroyChart('chart-radar');
+  const ctx = document.getElementById('chart-radar');
+  if(!ctx) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  APP.charts['chart-radar'] = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels:['Additionality','MRV Quality','Scalability','SDG Impact','Investor Appeal','Risk Score'],
+      datasets:[{
+        label:'Project Score',
+        data:[92,88,76,94,85,79],
+        borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,0.15)',pointBackgroundColor:'#16a34a',borderWidth:2
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{grid:{color:isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.1)'},
+               ticks:{display:false,stepSize:20},pointLabels:{color:isDark?'#9ca3af':'#4b5563',font:{size:9}},
+               min:0,max:100}}}
+  });
+}
+const aiReports = {
+  pdd: `PROJECT DESIGN DOCUMENT (PDD) — ILLUSTRATIVE DRAFT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[REFERENCE ONLY — Not a registered project]
+
+Project: Illustrative CSA — Oromia
+Methodology: VM0042 v2.0 (Improved Agricultural Land Mgmt)
+Registry: Verra VCS (illustrative pathway)
+Host Country: Federal Democratic Republic of Ethiopia
+Host Country DNA: Environmental Protection Authority (EPA)
+Authorisation: Article 6.2 / 6.4 (per NCMS 2025–2035)
+
+SECTION A: DESCRIPTION OF THE PROJECT ACTIVITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Reference design applying CSAIP (2024) practices on
+smallholder farmland: reduced tillage, cover cropping,
+integrated soil fertility management, and biochar where
+agronomically appropriate.
+
+Baseline: conventional tillage, no SOC management.
+Project: VM0042-compliant conservation agriculture.
+
+SECTION B: GHG CALCULATIONS (IPCC Tier 2 — ILLUSTRATIVE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Numbers below are illustrative methodology outputs and
+must be replaced with site-specific monitoring data
+before any submission. For real calibration, refer to
+EthioSIS soil data and IPCC 2006/2019 guidelines.
+
+NOTE: Ethiopia is preparing its Carbon Market Proclamation
+(in legal review at the Ministry of Justice as of early
+2026). Registration pathways will be defined by the
+national registry once operational.`,
+
+  ghg: `GHG CALCULATION REPORT — IPCC TIER 2
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Project: Oromia Soil Carbon Enhancement Program
+Calculation Method: IPCC 2006 Guidelines, Tier 2
+Soil Type: Nitisols & Luvisols (EthioSIS data)
+Land Use Change: Cropland → Conservation Agriculture
+
+BASELINE EMISSIONS CALCULATION:
+• Area: 12,500 ha
+• Baseline SOC stocks: 38.2 tC/ha (EthioSIS)
+• Reference: SOCREF = 47.2 tC/ha (IPCC)
+• Annual emission factor: 3.78 tCO₂e/ha/yr
+• Baseline total: 47,250 tCO₂e/year
+
+PROJECT EMISSIONS:
+• Conservation tillage factor: 1.08 × SOCREF
+• Project SOC accumulation: +1.2 tC/ha/yr
+• Net sequestration: 41,581 tCO₂e/yr (conservative)
+
+SATELLITE VERIFICATION:
+• Sentinel-2 NDVI baseline: 0.42 (2023 average)
+• Current NDVI: 0.58 (+38% improvement)
+• Biomass proxy increase: 22.4 tCO₂e/ha cumulative`,
+
+  investor: `INVESTOR PACKAGE — EXECUTIVE SUMMARY (REFERENCE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECT: [Illustrative] Oromia Soil Carbon Enhancement
+LOCATION: Ethiopia · Oromia Regional State
+HOST COUNTRY AUTHORIZATION: via Ethiopian DNA (EPA)
+ALIGNED WITH: NDC 3.0 · NCMS 2025–2035 · Article 6.2
+
+REFERENCE OPPORTUNITY:
+• Sector: Climate-Smart Agriculture (CSAIP priority)
+• Methodology: VM0042 (illustrative)
+• Host-country approval: via Article 6 framework
+• Benefit-sharing: required under draft Carbon Market Proclamation
+• Corresponding adjustment: applicable per Paris Rulebook
+
+RISK PROFILE (ILLUSTRATIVE):
+• Policy: STRENGTHENING (NCMS adopted June 2025)
+• Legal: EVOLVING (Proclamation in legal review, MoJ)
+• MRV: DEVELOPING (national MRV under NDC 3.0)
+• Demand: STABLE (Article 6.2 bilateral interest)
+
+POTENTIAL FINANCE CHANNELS:
+1. Green Climate Fund (via MoF — NDA)
+2. Article 6.2 Bilateral Partners
+3. World Bank BioCarbon Fund (ISFL precedent: $40M ERPA)
+4. African Development Bank
+5. Adaptation Fund · LDCF
+
+CONTACT: Ministry of Planning & Development (MoPD)
+Email: info@mopd.gov.et (reference only)`,
+
+  sdg: `SDG CO-BENEFITS ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SDG 1 – No Poverty: ★★★★★
+• 5,000 farmer households gain $153/yr avg carbon income
+• 23% increase in household food security
+
+SDG 2 – Zero Hunger: ★★★★☆
+• Conservation agriculture improves yields 18-34%
+• Reduced input costs by $42/ha/yr
+
+SDG 13 – Climate Action: ★★★★★
+• 41,581 tCO₂e/yr verified reductions
+• NDC contribution: 0.52% of Ethiopia agriculture target
+
+SDG 15 – Life on Land: ★★★★☆  
+• Soil biodiversity improvement documented
+• Reduced erosion across 12,500 ha
+
+SDG 17 – Partnerships: ★★★★★
+• Verra Registry · GCF · AfDB · Gates Foundation`,
+
+  gcf: `GCF CONCEPT NOTE — REFERENCE DRAFT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROGRAMME NAME: Ethiopia Climate Finance Platform
+GCF FOCAL AREA: Cross-cutting (Mitigation + Adaptation)
+NDA: Ministry of Finance, Federal Democratic Republic
+      of Ethiopia (GCF National Designated Authority)
+ACCREDITED ENTITY: TBD (supports MoF upgrade to USD 250M tier)
+ALIGNED WITH: NDC 3.0 (2025–2035) · NCMS (2025–2035)
+              · CRGE Strategy · LT-LEDS (net zero by 2050)
+
+PROBLEM STATEMENT:
+Ethiopia has committed to a 70.3% GHG reduction by 2035
+(conditional) — of which 40.7% will be delivered through
+domestic resources. The conditional remainder requires
+international support estimated at tens of billions USD.
+A coherent digital platform is needed to (i) originate
+bankable projects aligned with NDC 3.0 priorities, (ii)
+operationalise Article 6.2/6.4 authorisation workflows,
+(iii) connect supply to international buyers.
+
+PROPOSED SOLUTION:
+Reference architecture aligned with Ethiopia's National
+Carbon Market Strategy (2025–2035) to digitise project
+origination, MRV, DNA authorisation, and investor matching
+across NCMS priority sectors: renewable energy, forestry
+& land use, clean cooking, green industrialisation,
+e-mobility, and climate-smart agriculture.
+
+ALIGNMENT WITH ETHIOPIAN INSTRUMENTS:
+• NDC 3.0 (submitted Sept 2025 at ACS2, Addis Ababa)
+• National Carbon Market Strategy (June 2025)
+• Carbon Market Proclamation (in legal review · MoJ)
+• Climate Resilient Green Economy (CRGE) Strategy
+• Climate-Smart Agriculture Investment Plan (CSAIP 2024)
+• Green Legacy Initiative
+• Ten-Year Development Plan (10YDP)
+
+ETHIOPIAN COP32 CONTEXT:
+Addis Ababa will host COP32 in 2027 (endorsed by the
+African Group of Negotiators, Nov 2025). This reference
+platform is intended to support — not replace — the
+institutional architecture being built under MoPD, EPA,
+MoF, and partners (GGGI, UNDP, Perspectives, WB, AfDB).`
+};
+
+function runAIAnalysis() {
+  const type = document.querySelector('input[name="ai-type"]:checked')?.value || 'pdd';
+  const project = document.getElementById('ai-project-select').value;
+  const output = document.getElementById('ai-output-area');
+  output.textContent = '';
+  const text = aiReports[type] || aiReports.pdd;
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'type-cursor';
+  output.appendChild(cursor);
+  const timer = setInterval(()=>{
+    if(i < text.length) {
+      cursor.before(text[i]);
+      i++;
+      output.scrollTop = output.scrollHeight;
+    } else { clearInterval(timer); cursor.remove(); }
+  }, 12);
+}
+function copyAIOutput() { navigator.clipboard.writeText(document.getElementById('ai-output-area').textContent); showToast('Copied to clipboard','fa-copy'); }
+function downloadAIReport() { showToast('Report exported as PDF','fa-download'); }
+
+// ============================================================
+// FINANCE
+// ============================================================
+function initFinance() {
+  initChartCarbonPrice();
+  renderFundTable();
+}
+function initChartCarbonPrice() {
+  destroyChart('chart-carbon-price');
+  const ctx = document.getElementById('chart-carbon-price');
+  if(!ctx) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  APP.charts['chart-carbon-price'] = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['Oct','Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets:[
+        {label:'VCU',data:[14.2,15.1,15.8,16.4,17.1,18.0,18.4],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,0.1)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#16a34a'},
+        {label:'ETS',data:[28.4,29.1,30.2,31.5,32.8,33.4,34.1],borderColor:'#0891b2',backgroundColor:'transparent',tension:0.4,pointRadius:3,pointBackgroundColor:'#0891b2'},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:isDark?'#9ca3af':'#4b5563',font:{size:10}}}},
+      scales:{x:{grid:{display:false},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10}}},
+              y:{grid:{color:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)'},ticks:{color:isDark?'#9ca3af':'#6b7280',font:{size:10},callback:v=>'$'+v}}}}
+  });
+}
+function renderFundTable() {
+  const scoreColor = s => s>=90?'text-green-600 dark:text-green-400':s>=80?'text-teal-600 dark:text-teal-400':'text-yellow-600 dark:text-yellow-400';
+  document.getElementById('fund-table-body').innerHTML = APP.funds.map(f=>`
+    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+      <td class="px-5 py-3 font-medium text-gray-800 dark:text-gray-200">${f.name}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${f.type}</td>
+      <td class="px-5 py-3 font-bold text-gray-700 dark:text-gray-300">${f.size}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${f.ticket}</td>
+      <td class="px-5 py-3"><span class="font-bold ${scoreColor(f.match)}">${f.match}%</span></td>
+      <td class="px-5 py-3"><button class="px-3 py-1 bg-green-600 text-white rounded-lg text-xs hover:bg-green-700 transition-colors" onclick="showToast('Intro package sent to ${f.name}','fa-paper-plane')">Connect</button></td>
+    </tr>`).join('');
+}
+function runFundMatch() { showToast('AI running fund match for 32 projects...','fa-robot'); setTimeout(()=>showToast('Top matches updated. GCF: 97%','fa-check-circle'),2000); }
+
+// ============================================================
+// BONDS
+// ============================================================
+function initBonds() {
+  document.getElementById('instruments-table').innerHTML = APP.instruments.map(i=>`
+    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+      <td class="px-5 py-3"><span class="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-xs font-medium">${i.type}</span></td>
+      <td class="px-5 py-3 text-gray-700 dark:text-gray-300 font-medium">${i.project}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${i.volume}</td>
+      <td class="px-5 py-3 font-bold text-gray-700 dark:text-gray-300">${i.value}</td>
+      <td class="px-5 py-3 text-gray-500 dark:text-gray-400">${i.registry}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 ${i.status==='Active'?'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400':'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'} rounded-full text-xs">${i.status}</span></td>
+    </tr>`).join('');
+}
+function showBondModal(type) {
+  const titles = {carbon:'Issue Carbon Credit (VCU)',green:'Issue Green Bond',climate:'Launch Climate Bond'};
+  document.getElementById('bond-modal-title').textContent = titles[type]||'Issue Instrument';
+  document.getElementById('modal-bond').classList.remove('hidden');
+}
+function confirmIssuance() {
+  closeModal('modal-bond');
+  showToast('Instrument issued & anchored on Hedera blockchain','fa-certificate');
+}
+
+// ============================================================
+// GLOBAL INTELLIGENCE
+// ============================================================
+function initIntel() {
+  document.getElementById('news-feed').innerHTML = APP.news.map(n=>`
+    <div class="border-l-2 border-gray-200 dark:border-gray-700 pl-3">
+      <div class="text-xs font-medium text-gray-800 dark:text-gray-200 leading-tight mb-0.5">${n.title}</div>
+      <div class="text-xs ${n.color} font-medium">${n.source}</div>
+    </div>`).join('');
+  document.getElementById('investor-cards').innerHTML = APP.investors.map(inv=>`
+    <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 card-hover cursor-pointer" onclick="showToast('Intro to ${inv.name} queued','fa-handshake')">
+      <div class="text-2xl mb-2">${inv.flag}</div>
+      <div class="font-bold text-sm text-gray-800 dark:text-white mb-0.5">${inv.name}</div>
+      <div class="text-xs text-gray-400 mb-2">${inv.type}</div>
+      <div class="text-xs text-green-600 dark:text-green-400 font-semibold">${inv.aum}</div>
+      <div class="text-xs text-gray-400 mt-1">${inv.focus}</div>
+      <button class="mt-3 w-full py-1.5 bg-green-600 text-white rounded-lg text-xs hover:bg-green-700 transition-colors">Connect →</button>
+    </div>`).join('');
+}
+
+// ============================================================
+// PROJECT BUILDER
+// ============================================================
+function builderNext(step) {
+  document.getElementById('builder-step-'+step).classList.add('hidden');
+  document.getElementById('builder-step-'+(step+1)).classList.remove('hidden');
+  document.getElementById('step-circle-'+step).className = 'w-8 h-8 rounded-full step-done flex items-center justify-center text-sm font-bold';
+  document.getElementById('step-circle-'+step).innerHTML = '<i class="fas fa-check text-xs"></i>';
+  document.getElementById('step-circle-'+(step+1)).className = 'w-8 h-8 rounded-full step-active flex items-center justify-center text-sm font-bold';
+  APP.builderStep = step+1;
+}
+function builderBack(step) {
+  document.getElementById('builder-step-'+step).classList.add('hidden');
+  document.getElementById('builder-step-'+(step-1)).classList.remove('hidden');
+  document.getElementById('step-circle-'+(step-1)).className = 'w-8 h-8 rounded-full step-active flex items-center justify-center text-sm font-bold';
+  document.getElementById('step-circle-'+(step-1)).textContent = step-1;
+  APP.builderStep = step-1;
+}
+function runBuilderAI() {
+  document.getElementById('ai-start-btn').classList.add('hidden');
+  document.getElementById('ai-running').classList.remove('hidden');
+  const statuses = ['Scanning Verra methodology library...','Analyzing satellite baseline data...','Running IPCC Tier 2 calculations...','Matching global investor database...','Generating project scoring...'];
+  let si = 0;
+  const stTimer = setInterval(()=>{ if(si<statuses.length) document.getElementById('ai-status-text').textContent=statuses[si++]; else clearInterval(stTimer); },800);
+  setTimeout(()=>{
+    document.getElementById('ai-running').classList.add('hidden');
+    document.getElementById('ai-results').classList.remove('hidden');
+    document.getElementById('ai-nav-btns').classList.remove('hidden');
+    // Type output
+    const out = document.getElementById('ai-typed-output');
+    const txt = 'METHODOLOGY MATCH: VM0042 (Confidence: 94%)\nSELECTED: Improved Agricultural Land Management\nIPCC Tier 2 Parameters Applied\nEthioSIS Soil Data Integrated\n\nPROJECTED ANNUAL REDUCTIONS:\n• Soil Carbon Sequestration: +32,400 tCO₂e/yr\n• Methane Avoidance: +5,180 tCO₂e/yr\n• N₂O Reduction: +4,750 tCO₂e/yr\n• TOTAL NET: 41,581 tCO₂e/yr\n\nFINANCIAL PROJECTION (10yr):\n• Revenue: $7.65M @ current prices\n• Peak year: Year 6 ($890K)\n• IRR: 22.4% | Payback: 4.2yr\n\n✅ READY FOR VERRA REGISTRATION';
+    let i=0;
+    const t = setInterval(()=>{ if(i<txt.length){ out.textContent+=txt[i++]; }else clearInterval(t); },15);
+  },5000);
+}
+function submitProject() {
+  showToast('Project submitted to pipeline! PDD draft generation started.','fa-paper-plane');
+  setTimeout(()=>showView('pipeline'),1200);
+}
+
+// ============================================================
+// THEME
+// ============================================================
+function toggleTheme() { setTheme(APP.theme==='light'?'dark':'light'); }
+function setTheme(t) {
+  APP.theme = t;
+  if(t==='dark') {
+    document.documentElement.classList.add('dark');
+    document.getElementById('theme-icon').className = 'fas fa-moon text-blue-400';
+    document.getElementById('theme-label').textContent = 'Dark';
+    document.getElementById('theme-dark-card')?.classList.add('border-2','border-blue-500');
+    document.getElementById('theme-dark-card')?.classList.remove('border','border-gray-200','dark:border-gray-700');
+    document.getElementById('theme-light-card')?.classList.remove('border-2','border-green-500');
+    document.getElementById('theme-light-card')?.classList.add('border','border-gray-200');
+  } else {
+    document.documentElement.classList.remove('dark');
+    document.getElementById('theme-icon').className = 'fas fa-sun text-yellow-500';
+    document.getElementById('theme-label').textContent = 'Light';
+    document.getElementById('theme-light-card')?.classList.add('border-2','border-green-500');
+    document.getElementById('theme-light-card')?.classList.remove('border','border-gray-200');
+    document.getElementById('theme-dark-card')?.classList.remove('border-2','border-blue-500');
+    document.getElementById('theme-dark-card')?.classList.add('border','border-gray-200','dark:border-gray-700');
+  }
+  // Rebuild charts for new theme
+  setTimeout(()=>{ Object.keys(APP.charts).forEach(k=>{ try{APP.charts[k].destroy();}catch(e){} delete APP.charts[k]; }); const v=document.querySelector('.view.active'); if(v) { const id=v.id.replace('view-',''); showView(id); } },100);
+}
+function toggleLang() {
+  APP.lang = APP.lang==='en'?'am':'en';
+  document.getElementById('lang-btn').textContent = APP.lang==='en'?'EN | አማ':'አማ | EN';
+  showToast(APP.lang==='am'?'ቋንቋ ተቀይሯል · Language switched to Amharic':'Language switched to English','fa-language');
+}
+function setLang(l) {
+  APP.lang = l;
+  document.getElementById('lang-btn').textContent = l==='en'?'EN | አማ':'አማ | EN';
+  showToast(l==='am'?'ቋንቋ ተቀይሯል · Language set to Amharic':'Language set to English','fa-language');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function destroyChart(id) { if(APP.charts[id]) { try{APP.charts[id].destroy();}catch(e){} delete APP.charts[id]; } }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function showNotifications() {
+  document.getElementById('notif-list').innerHTML = APP.notifications.map(n=>`
+    <div class="flex items-start gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl cursor-pointer transition-colors">
+      <i class="fas ${n.icon} ${n.color} mt-0.5 text-sm flex-shrink-0"></i>
+      <div><div class="text-xs text-gray-700 dark:text-gray-300">${n.msg}</div><div class="text-xs text-gray-400 mt-0.5">${n.time}</div></div>
+    </div>`).join('');
+  document.getElementById('modal-notifications').classList.remove('hidden');
+  document.getElementById('modal-notifications').addEventListener('click',e=>{ if(e.target===document.getElementById('modal-notifications')) closeModal('modal-notifications'); });
+}
+function showToast(msg, icon='fa-check-circle') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').className = `fas ${icon} text-green-500`;
+  t.classList.remove('hidden');
+  t.classList.add('fade-in');
+  setTimeout(()=>t.classList.add('hidden'),3000);
+}
+function calculateCOP() {
+  // COP32 is scheduled for November 2027 in Addis Ababa, Ethiopia
+  const cop32 = new Date('2027-11-08');
+  const now = new Date();
+  const days = Math.ceil((cop32-now)/(1000*60*60*24));
+  const el1 = document.getElementById('cop-countdown'); if(el1) el1.textContent = days;
+  const el2 = document.getElementById('intel-cop-days'); if(el2) el2.textContent = days;
+  const el3 = document.getElementById('days-d'); if(el3) el3.textContent = days;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  calculateCOP();
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.add('hidden'); }));
+});
+
+// Global safety net — log and swallow any uncaught errors so they don't disrupt UX
+window.addEventListener('error', function(e) {
+  console.warn('[Timret] Suppressed error:', e.message, 'at', e.filename+':'+e.lineno);
+  e.preventDefault();
+  return true;
+});
+window.addEventListener('unhandledrejection', function(e) {
+  console.warn('[Timret] Suppressed promise rejection:', e.reason);
+  e.preventDefault();
+});
+</script>
+</body>
+</html>
